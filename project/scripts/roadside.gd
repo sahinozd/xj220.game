@@ -66,7 +66,7 @@ func bridge(s:float,lanes:bool):
 			var c=Vector3(sd*(A+.55),0,z*(D+.05))
 			W.bx(g,Vector3(1.25,top+3.0,.9),c+Vector3(0,top*.5-1.5,0),con)
 			W.bx(g,Vector3(1.45,.28,1.1),c+Vector3(0,top+.1,0),dim)
-		ramp(g,sd,A+1.2,top,D,con)
+		ramp(g,s,sd,A+1.2,top,D,con)
 	for z in [-1.0,1.0]: # parapet with a steel railing; the face shows the edge beam
 		W.bx(g,Vector3(A*2+4.0,.95,.28),Vector3(0,top+.12,z*D),con)
 		for y in [.78,1.08]: W.bx(g,Vector3(A*2+4.0,.07,.07),Vector3(0,top+y,z*D),dark)
@@ -77,10 +77,10 @@ func bridge(s:float,lanes:bool):
 	var m=W.plain(Color.WHITE,0.0,.5); m.albedo_texture=tex; m.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	W.bx(g,Vector3(13.4,1.25,.08),Vector3(0,H+.66,-D-.2),dark)
 	W.face(g,Vector2(13.2,1.1),Vector3(0,H+.66,-D-.25),m,Vector3(0,PI,0))
-func ramp(g:Node3D,sd:float,from:float,top:float,D:float,con): # an earth bank that carries the road away from the bridge
+func ramp(g:Node3D,s:float,sd:float,from:float,top:float,D:float,con): # an earth bank that carries the road away from the bridge
 	var st=SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var n=12; var reach=44.0
-	var at=func(x:float,z:float)->float: var p=g.transform*Vector3(x*sd,0,z); return T.land(p.x,p.z)-g.position.y
+	var at=func(x:float,z:float)->float: var p=g.transform*Vector3(x*sd,0,z); return (T.land(p.x,p.z) if x>24.0 else minf(T.land(p.x,p.z),T.side_y(posmod(int(round((s+z)/T.step)),T.N),x*sd)))-g.position.y
 	# stop in time if another part of the circuit comes close
 	for q in n+1:
 		var p=g.transform*Vector3((from+reach*q/n)*sd,0,0)
@@ -101,6 +101,20 @@ func ramp(g:Node3D,sd:float,from:float,top:float,D:float,con): # an earth bank t
 	st.generate_normals()
 	var mi=MeshInstance3D.new(); mi.mesh=st.commit(); if W.bank==null: W.bank=W.ground_mat(false) # the same ground as around it
 	mi.material_override=W.bank; add_child(mi)
+	# the open ends: a concrete wall along our road that follows the slope, and one where the bank has to stop short
+	wall(g,sd,from-.5,from+.12,rows[0],con)
+	if reach<=20.0: wall(g,sd,from+reach-.12,from+reach+.4,rows[n],con)
+func wall(g:Node3D,sd:float,x0:float,x1:float,row:Array,con):
+	var st=SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); st.set_smooth_group(-1); var foot=-4.0
+	for p in row: foot=minf(foot,p.y-3.0)
+	var quad=func(a:Vector3,b:Vector3,c:Vector3,d:Vector3): for v in [a,b,c,a,c,d]: st.add_vertex(v)
+	for e in 3:
+		var a:Vector3=row[e]; var b:Vector3=row[e+1]; var up=Vector3.UP*.2; var p=[]
+		for x in [x0,x1]: for v in [a,b]: p.append(Vector3(x*sd,v.y,v.z)+up); p.append(Vector3(x*sd,foot,v.z))
+		quad.call(p[0],p[2],p[3],p[1]); quad.call(p[4],p[6],p[7],p[5]); quad.call(p[0],p[2],p[6],p[4])
+	st.generate_normals()
+	var m=con.duplicate(); m.cull_mode=BaseMaterial3D.CULL_DISABLED
+	var mi=MeshInstance3D.new(); mi.mesh=st.commit(); mi.material_override=m; g.add_child(mi)
 # ---------- signs ----------
 static func arrows(kind:int)->ImageTexture: # 0 >>, 1 <<, 2 the lanes ahead: the right one ends
 	var w=256; var h=224 if kind<2 else 256; var im=Image.create(w,h,false,Image.FORMAT_RGBA8)
