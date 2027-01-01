@@ -8,16 +8,17 @@ end_of_line = lf
 insert_final_newline = true
 trim_trailing_whitespace = true
 
-[*.{html,js,css,json,yml,yaml}]
+[*.{json,yml,yaml}]
 indent_size = 2
 
 [*.md]
 trim_trailing_whitespace = false
 
-[game/{three.min.js,vendor/**}]
-charset = unset
+[*.{gd,gdshader,gdshaderinc}]
+indent_style = tab
+
+[*.{tscn,import,cfg,godot,uid}]
 indent_style = unset
-indent_size = unset
 insert_final_newline = unset
 trim_trailing_whitespace = unset
 

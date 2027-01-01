@@ -1,7 +1,13 @@
 * text=auto eol=lf
 *.png binary
 *.jpg binary
+*.hdr binary
 *.mp3 binary
+*.ogg binary
 *.bin binary
 *.glb binary
+*.fbx binary
+*.res binary
+*.scn binary
+*.ttf binary
 *.woff2 binary

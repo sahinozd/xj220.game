@@ -1,0 +1,3 @@
+# runs the game on the right top screen; stops at once on a script error
+cd "$(dirname "$0")/.."; L=$(mktemp); ../tools/Godot_v4.8-stable_win64.exe --audio-driver Dummy --path . ${FIX:+--fixed-fps $FIX} --position ${POS:-3858,54} --resolution ${RES:-1900x1000} --log-file "$(cygpath -w $L)" -- --at=${POS:-3858,54},$(echo ${RES:-1900x1000} | tr x ,) "$@" >"$L.err" 2>&1 & p=$!
+for i in $(seq ${TMO:-90}); do sleep 1; kill -0 $p 2>/dev/null || break; if grep -q "SCRIPT ERROR" $L; then sleep 1; kill $p; break; fi; done; kill $p 2>/dev/null; grep -q "CrashHandlerException\|handle_crash" "$L.err" && cp "$L.err" "$(dirname "$L")/xj220_crash_$(date +%H%M%S).txt"; grep -vE "^\s*$" $L | awk '!s[$0]++' | cut -c1-260 | tail -n +3 | head -110

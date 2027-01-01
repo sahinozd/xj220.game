@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://djr3ercpx7km"
+path="res://.godot/imported/01. title screen.mp3-1ceb02a8d48c0c5271f5e52238c1c22d.mp3str"
+
+[deps]
+
+source_file="res://assets/audio/01. title screen.mp3"
+dest_files=["res://.godot/imported/01. title screen.mp3-1ceb02a8d48c0c5271f5e52238c1c22d.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

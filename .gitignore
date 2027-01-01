@@ -1,8 +1,15 @@
-# Build output
+# Build output and the engine itself
+build/
+tools/Godot*
 **/bin/
 **/obj/
-dist/
-out/
+
+# Godot's import cache (made again when the project is opened) and test settings
+project/.godot/
+project/override.cfg
+
+# Models that were tried but are not in the game
+unused_models/
 
 # IDE
 .vs/

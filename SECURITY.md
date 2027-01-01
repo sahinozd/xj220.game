@@ -4,9 +4,8 @@
 
 Security reports cover the current development version of XJ 220 Racing.
 
-Relevant concerns include the Windows host (`app/`) and what it lets the game
-page do, the local web server in `serve.ps1`, unsafe handling of saved data,
-and vulnerabilities in bundled libraries such as three.js and WebView2.
+Relevant concerns include unsafe handling of saved data and vulnerabilities in the
+bundled Godot engine.
 
 ## Reporting a Vulnerability
 
@@ -28,8 +27,6 @@ Ordinary gameplay bugs and feature requests belong in
 
 ## Running Safely
 
-- `serve.ps1` listens on `localhost` only and serves just the `game` folder.
-  Do not expose it to a network.
-- The desktop app maps the `game` folder to a private virtual host, blocks
-  pop-up windows and turns off developer tools. The page can only ask the host
-  to quit or toggle full screen.
+- The game runs offline. It opens no network connections and reads and writes only
+  its own saved data.
+- Download the game only from this repository.

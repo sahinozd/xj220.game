@@ -3,62 +3,87 @@
 [![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/sahinozd)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![.NET 9](https://img.shields.io/badge/.NET-9-512BD4)](https://dotnet.microsoft.com/)
-[![three.js r128](https://img.shields.io/badge/three.js-r128-049EF4)](https://threejs.org/)
+[![Godot 4.8](https://img.shields.io/badge/Godot-4.8-478CBF)](https://godotengine.org/)
 
-**Eight countries. Twenty-four circuits. One V12 supercar.**
+**Twelve countries. Thirty-six circuits. One supercar.**
 
-XJ 220 Racing is a 3D arcade racer in the spirit of early-'90s Amiga supercar games, running natively on
-Windows 11 or in a web browser. It is a modern remake of a 1992 Amiga racer: 23 of its 24 circuits use the
-original layouts, read straight out of the game's data on the old disk images.
+XJ 220 Racing is a 3D arcade racer in the spirit of early-'90s Amiga supercar games, made with Godot for
+Windows. It is a modern remake of a 1992 Amiga racer: 35 of its 36 circuits use the original layouts, read
+straight out of the game's data on the old disk images.
 
 ## Play
 
-- Race a **20-car grid** in quick races or **3-round points championships**, one per country.
-- Pick from **8 countries and 24 circuits** on a world map: England, Switzerland, Egypt, France, Germany,
-  Italy, Brazil and Australia.
+- Race a **20-car grid** in quick races or drive a **season** of 36 races: it starts in England, and after every
+  three races you choose the next country on the world map.
+- Score **points with the first ten** for the drivers' and the constructors' championship. Six teams take part.
+- **Watch your fuel.** A tank does not last a whole race: stop at your own box in the pit lane just past the line
+  and drive off when you have enough.
+- **Manage your money.** Travel and spare parts cost money, the first ten places pay prize money, and an empty bank
+  account ends the season.
+- **Look after the car.** Crashes and wear affect eight parts. Orange parts still work, red ones have to be replaced
+  before you can go on. If you cannot pay for them, a sponsor helps out once per season.
+- **Two players** on one computer, one above the other, as team mates.
+- Drive with **keyboard, mouse or gamepad**, automatic or manual gears, and three steering sensitivities.
+- **Pick your music** on the CD player in the dashboard, or search for a radio station.
+- **Build your own circuits** in the track editor: bends, hills, trees, houses, boards and an airship with your message.
+- **Save your season** under your own name in one of eight slots.
+- Visit **12 countries**: England, Switzerland, Egypt, France, Germany, Italy, Brazil, Australia, USA, Canada, Japan
+  and Greece, each with its own landscape, buildings, trees and light.
 - Drive the **original 1992 track layouts**: every bend and hill sits where the Amiga game had it.
 - Face **per-track weather** taken from the original game: fog, rain, snow, night, side winds and
   sandstorms. Grip changes with it, so brake earlier in the rain and on snow.
-- Enjoy photo-textured roads, photoscanned trees and grass, a dancing crowd and the **original Amiga
-  soundtrack**.
-- Pick up where you left off: progress is **saved per country**.
+- Choose from **24 paints**, from classic Jaguar colours to metallic, matt and colour-shifting ones.
+- Fight **opponents that race properly**: they follow a racing line, brake for corners, look for a gap,
+  leave room alongside, defend, and sometimes make a mistake.
+- Listen to the **original Amiga soundtrack**.
 
-Run `dist\XJ220Racing.exe`. It starts full screen and runs offline. The game opens with a short intro;
-press any key or click to skip it.
+Run `build\XJ220Racing.exe`. It runs offline and needs no installation. Saves are kept per Windows user in
+`%APPDATA%\Godot\app_userdata\XJ 220 Racing`.
 
-Championship opens a world map: pick a country, then race its 3 circuits as a 3-round points
-championship, same as the original Amiga game. Quick race jumps straight into a single race. The road has
-3 lanes, and you usually start mid-to-back of the pack.
-
-A championship you leave after round 1 or 2 picks up at the next round. The world map shows each country's
-round in progress, best finish and titles won, and each circuit remembers your best lap. Saves are kept per
-Windows user in `%LOCALAPPDATA%\XJ220Racing`.
-
-### Play in a web browser
-
-Run `.\serve.ps1` in PowerShell from this folder. It serves the game on http://localhost:8220 and opens it
-in your default browser; press Ctrl+C to stop it. Browser saves are separate from the desktop app's saves,
-and music starts after your first click or key press.
+The game needs a graphics card with Vulkan support. It adjusts its resolution while you drive to stay close to 60
+frames per second. **Options > Picture** lets you choose between smooth, balanced and sharp.
 
 ### Give it to someone else
 
-Copy the whole `dist` folder: `XJ220Racing.exe` plus the `game` folder next to it. Nothing else needs
-installing. The exe includes .NET, and the WebView2 engine comes with Windows 11.
+Copy the whole `build` folder. `XJ220Racing.exe` needs `XJ220Racing.pck` beside it; the credits and licence files
+must travel along too.
 
 ## Controls
 
 | Action | Keyboard |
 | --- | --- |
-| Accelerate / brake | ↑ ↓ |
-| Steer | ← → |
-| Turbo boost | Shift |
+| Accelerate / brake | ↑ ↓ or W S |
+| Steer | ← → or A D |
+| Turbo boost | Shift, Space or Enter |
+| Gear up / down (manual gearbox) | E / Q or . / , |
 | Chase or bonnet camera | C |
 | Mute sound | M |
-| Pause | Esc |
+| Pause | P or Esc |
+| Back in menus | Esc |
+| Close the game | Shift + Esc |
 | Move and choose in menus | Arrows, then Enter or Space |
-| Back in menus | Esc or Backspace |
-| Full screen or window | F11 or Alt+Enter |
+| Full screen or window | F11 |
+
+With two players, player one has the arrows, Enter, . and , and player two has W A S D, Space, E and Q.
+
+With the mouse, the left button accelerates, the right button brakes and the wheel button is the turbo. On a gamepad,
+use the left stick and the triggers, X for the turbo and the shoulder buttons for the gears; as in 1992 you can also
+accelerate with the stick or with the fire button. Choose all this under **Options**.
+
+### Track editor
+
+| Action | Keyboard |
+| --- | --- |
+| Move along the road | ↑ ↓ |
+| Jump to the end or the start | Shift + ↑ ↓ |
+| Bend the section | ← → |
+| Hill up or down | + and - |
+| Add a section | Insert or Enter |
+| Remove the last section | Delete |
+| Practice | F1 |
+
+The dashed line is the way back to the start, which the editor finds by itself. Saved circuits replace the original in
+the same place while **Load all own tracks** is on under Options; the original is never overwritten.
 
 ## Circuits and Weather
 
@@ -74,8 +99,12 @@ Each track has its own weather, taken from the original game's per-track weather
 | Italy | Clear, icy | Side winds | Rain, green lowlands | Alpenglow peaks; green hills on track 3 |
 | Brazil | Clear, wet patches | Clear | Rain | Lush greenery |
 | Australia | Clear | Clear | Sandstorm | Red outback dust, dry scrub |
+| USA | Clear, hot | Clear | Night | Red desert on track 1, countryside, a lit highway |
+| Canada | Clear, damp | Clear, damp | Rain | Autumn woods |
+| Japan | Clear | Clear, wet | Night | Blossom, conifers, wooden houses |
+| Greece | Clear | Clear, hot | Side winds | Rocky hills, scrub |
 
-The original had 12 countries and 36 tracks; 35 of them survive on the disks (see
+The original had 36 tracks; 35 of them survive on the disks (see
 [tools/original-tracks.png](tools/original-tracks.png)). England's first track is not on the disks, so that
 one is generated.
 
@@ -83,8 +112,10 @@ one is generated.
 
 ### Requirements
 
-- Windows 10 or 11 with the WebView2 runtime (included with Windows 11).
-- The [.NET 9 SDK](https://dotnet.microsoft.com/download) or newer, on the build machine only.
+- Windows 10 or 11.
+- [Godot 4.8](https://godotengine.org/download/archive/4.8-stable/), standard version. Put
+  `Godot_v4.8-stable_win64.exe` in `tools`.
+- The Godot 4.8 export templates: in Godot, **Editor > Manage Export Templates**.
 
 ### Build
 
@@ -92,24 +123,62 @@ one is generated.
 .\build.ps1
 ```
 
-This writes a fresh, self-contained `dist` folder.
+This writes the game to `build`. The first build prepares all textures and models, which can take a quarter of
+an hour.
 
 ## Development
 
+Open `project/project.godot` in Godot, or run it straight away:
+
+```powershell
+.\tools\Godot_v4.8-stable_win64.exe --path project
+```
+
 | Path | Contents |
 | --- | --- |
-| [game/index.html](game/index.html) | The whole game: 3D rendering (three.js), physics, AI, menus and sound |
-| [game/three.min.js](game/three.min.js) | three.js r128, bundled so the game runs offline |
-| [game/vendor](game/vendor) | three.js r128 add-ons: bloom, the effect chain and the glTF model loader |
-| [game/fonts](game/fonts) | The Chakra Petch and Barlow fonts, with their licence files |
-| [game/audio](game/audio) | The original Amiga game's soundtrack (mp3). Engine and other sound effects are synthesized, not files |
-| [game/models](game/models) | The car model, plus the plant and people models |
-| [game/textures](game/textures) | Photo textures for the road, ground, rock, bark and walls |
-| [app](app) | The Windows host: a C# WinForms window that runs `game/` through WebView2 |
-| [build.ps1](build.ps1) | Builds the single-file `XJ220Racing.exe` into `dist/` |
-| [serve.ps1](serve.ps1) | Serves `game/` on localhost to play in a browser |
+| [project/scripts/main.gd](project/scripts/main.gd) | Race, driving, opponents, cameras and quality settings |
+| [project/scripts/world.gd](project/scripts/world.gd) | Builds the landscape, road, trees, buildings, crowd and weather |
+| [project/scripts/biome.gd](project/scripts/biome.gd) | How each country and kind of weather looks |
+| [project/scripts/track.gd](project/scripts/track.gd) | Reads a circuit and calculates heights along the road |
+| [project/scripts/career.gd](project/scripts/career.gd) | Season, money, damage, repairs and saved games |
+| [project/scripts/ui.gd](project/scripts/ui.gd) | The race display and the main menu |
+| [project/scripts/screens.gd](project/scripts/screens.gd) | The other screens: options, map, repairs, CD player, results |
+| [project/scripts/controls.gd](project/scripts/controls.gd) | Keyboard, mouse and gamepad |
+| [project/scripts/pits.gd](project/scripts/pits.gd) | The pit lane |
+| [project/scripts/editor.gd](project/scripts/editor.gd) | The track editor |
+| [project/scripts/maker.gd](project/scripts/maker.gd) | Makes a circuit and its landscape out of road sections |
+| [project/scripts/sfx.gd](project/scripts/sfx.gd) | Engine and other sound effects |
+| [project/scripts/carfx.gd](project/scripts/carfx.gd) | Turbo flames, lights, dust, snow and spray |
+| [project/scripts/test.gd](project/scripts/test.gd) | The checks listed below |
+| [project/shaders](project/shaders) | Materials for the ground, road, trees, grass, sky, paint and more |
+| [project/data](project/data) | The 36 circuits, their road sections and the world map |
+| [project/baked](project/baked) | Prepared trees, spectators and car, made by the scripts in `project/dev` |
+| [project/dev](project/dev) | Preparation and test scripts |
 | [tools/adftool](tools/adftool) | Extracts and unpacks every file from the original `.adf` disk images |
 | [tools/trackextract](tools/trackextract) | Reads the original tracks out of the unpacked `game.prg` |
+
+### Checks
+
+Run these from Git Bash with `project/dev/run.sh`, which plays no sound. Set `RES` and `POS` for the size and place of
+the window.
+
+| Command | Checks |
+| --- | --- |
+| `dev/check.sh` | Syntax of all scripts |
+| `dev/run.sh --track=N --race` | Lets the drivers finish a race and prints the result |
+| `dev/run.sh --tour=DIR` | Walks through every menu and a short season, and saves pictures |
+| `dev/run.sh --twin=DIR` | A short race with two players, and saves pictures |
+| `dev/run.sh --edit=DIR` | Builds, saves and drives a circuit in the track editor |
+| `dev/run.sh --hands` | Keyboard, mouse, manual gears and refuelling |
+| `dev/run.sh --track=N --smooth` | How evenly the pictures follow each other; add `--full` for full screen |
+| `dev/run.sh --track=N --objects=DIR` | Pictures of all buildings, billboards and the grandstand |
+| `dev/run.sh --track=N --fx=DIR` | Pictures of turbo, dust and the crowd |
+| `dev/run.sh --track=N --pops=DIR` | Finds objects that suddenly appear or change while driving |
+| `dev/run.sh --track=N --fades` | Compares the colour of near and far trees |
+| `dev/run.sh --track=N --speed` | Frames per second during a race |
+| `dev/run.sh --builds=N` | Loads circuits one after another for a minute |
+
+`N` is the circuit number, from 0 to 35.
 
 ### Original disk data
 
@@ -124,66 +193,6 @@ dotnet run --project tools/adftool -- "<disk 1>.adf" out\d1
 plus each track's palette) and `original-tracks.png` (all layouts). The disk images are not part of this
 repository.
 
-### Self-test
-
-`XJ220Racing.exe --selftest out.png [--demo]` loads the game, saves a picture of what it renders, and exits.
-With `--demo` it lets an autopilot race run first.
-
-Test switches go after `--flags`, comma-separated:
-
-| Switch | Effect |
-| --- | --- |
-| `noenv` | Turns off reflections |
-| `nopost` | Turns off bloom and colour grading |
-| `track0` to `track23` | Picks the circuit |
-| `showcar` | Shows the car from the front three-quarter view |
-| `nomodel` | Ignores `game/models` and uses the built-in car |
-| `modelinfo` | Shows which materials the game repaints and how many wheels it found, instead of the credit |
-| `noskid` | Leaves out skid marks |
-| `noweather` | Turns off rain, snow, sand and lightning |
-| `nointro` | Skips the intro and opens the menu straight away |
-| `introhold` | Keeps the intro on screen instead of moving on to the menu |
-| `nonm` | Turns off the ground bump map |
-| `nancheck` | Paints invalid (NaN or infinite) pixels red |
-| `debug` | Shows script errors on screen and keeps racing when the window loses focus |
-| `noflora` | Uses the old built-in trees, grass and block crowd instead of the 3D models |
-| `atlas` | Shows the pictures baked from the plant and people models |
-| `crowdcam` | Points the camera at the grandstand |
-| `holdstart` | Keeps every car on the grid, so the start can be inspected |
-| `nofog` | Turns the fog off, to see how far the landscape reaches |
-| `terraininfo` | Shows how many terrain heights are invalid (should be 0) |
-
-The scanned plants are far too detailed to draw by the thousand. At start-up the game renders each one from
-12 angles into a texture ("impostors"). Distant plants show that picture, lit by the track's sun, and the
-nearest shrubs and grass switch to the real mesh. The large trees are always drawn as impostors. The crowd
-is baked the same way from 8 frames of a dance, so the spectators move.
-
-### Using a different car model
-
-The game uses a glTF car model from `game/models` if there is one. Otherwise it uses its built-in car.
-
-1. On the model's Sketchfab page, choose **Download 3D Model**, then **glTF**. You need a Sketchfab account.
-2. Unzip it so that you get `game/models/car/scene.gltf`, with `scene.bin` and the `textures` folder beside
-   it. A single `game/models/car.glb` works too.
-3. Copy `game/models/car.json.example` to `game/models/car.json` and fill in the credit line the licence
-   asks for.
-4. Run `.\build.ps1`.
-
-The game turns the car to face forward and scales it to 4.93 m long. It paints the body in each driver's
-colour and spins and steers the wheels if they are separate parts of the model. If it gets something wrong,
-set it in `car.json`:
-
-| Key | Meaning |
-| --- | --- |
-| `rotateY` | Turns the model by this many degrees, for example `180` if it drives backwards |
-| `length` | Length in metres |
-| `paint` | Name pattern (a regular expression) for the materials to repaint, for example `CarPaint` |
-| `credit` | Shown on the main menu |
-
-A CC BY model may be used commercially as long as you credit the author; a CC BY-NC model may not be used in
-anything sold. A CC licence covers only the modeller's work: a model of a real car also involves the
-carmaker's trademarks and design rights.
-
 ## Contribute and Support
 
 [Report a bug or suggest a feature](../../issues/new/choose).
@@ -197,5 +206,7 @@ star the repository or share your feedback.
 
 Project-owned code and documentation use the [MIT License](LICENSE).
 The original Amiga soundtrack, third-party models, textures, fonts and libraries keep their own terms.
-See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for credits and distribution requirements.
-This is a fan project; it is not affiliated with or endorsed by the original game's publisher or by Jaguar.
+See [CREDITS.md](CREDITS.md) for all makers and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for distribution
+requirements.
+This is a fan project; it is not affiliated with or endorsed by the original game's publisher, by Jaguar or by any
+other carmaker it names.
