@@ -187,6 +187,7 @@ the window.
 | `dev/run.sh --intro --pics=DIR` | Pictures of the start of the game |
 | `dev/run.sh --rostrum=DIR` | Pictures of the drivers on the rostrum |
 | `dev/run.sh --clear=0,35` | Whether trees stand on the road, on all circuits |
+| `dev/run.sh --track=N --bridges=DIR` | Pictures of the ends of the bridges, from the verge and the field |
 | `dev/run.sh --tour=DIR` | Walks through every menu and a short season, and saves pictures |
 | `dev/run.sh --twin=DIR` | A short race with two players, and saves pictures |
 | `dev/run.sh --edit=DIR` | Builds, saves and drives a circuit in the track editor |

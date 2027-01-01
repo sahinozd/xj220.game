@@ -20,6 +20,7 @@ static func start(g):
 		if a.begins_with("--twin="): kind="twin"; dir=a.substr(7); DirAccess.make_dir_recursive_absolute(dir)
 		if a=="--hands": kind="hands"
 		if a.begins_with("--clear="): kind="clear"; dir=a.substr(8)
+		if a.begins_with("--bridges="): kind="bridges"; dir=a.substr(10)
 		if a.begins_with("--film="): kind="film"; dir=a.substr(7)
 		if a=="--race": kind="race"
 		if a.begins_with("--duel="): kind="duel"; dir=a.substr(7)
@@ -58,6 +59,7 @@ static func start(g):
 	if kind=="versus": versus(g)
 	if kind=="twin": twin(g)
 	if kind=="hands": hands(g)
+	if kind=="bridges": var br=load("res://dev/bridges.gd").new(); g.add_child(br); br.begin(g,dir)
 	if kind=="clear":
 		var clear=load("res://dev/clear.gd").new()
 		g.add_child(clear)
