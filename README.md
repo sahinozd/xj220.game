@@ -126,6 +126,16 @@ one is generated.
 This writes the game to `build`. The first build prepares all textures and models, which can take a quarter of
 an hour.
 
+### Release
+
+Push a tag such as `v2.0.0`. GitHub Actions then builds the game and puts it in a draft release, which you check and
+publish on the Releases page:
+
+```powershell
+git tag v2.0.0
+git push origin v2.0.0
+```
+
 ## Development
 
 Open `project/project.godot` in Godot, or run it straight away:

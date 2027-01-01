@@ -1,0 +1,87 @@
+# Builds the Windows version of the game.
+#   - push a tag such as v2.0.0: makes a DRAFT release with the game as a zip; publish it by hand on the Releases page
+#   - start it by hand (Actions > Release > Run workflow): only builds, the zip is kept with that run for a few days
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+
+env:
+  GODOT: 4.8-stable
+  GODOT_TEMPLATES: 4.8.stable
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 240
+    permissions:
+      contents: write # to make the release
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get Godot and its export templates
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $from = "https://github.com/godotengine/godot/releases/download/$env:GODOT"
+          $files = "Godot_v$($env:GODOT)_win64.exe.zip", "Godot_v$($env:GODOT)_export_templates.tpz"
+          $temp = $env:RUNNER_TEMP
+          foreach ($f in $files + 'SHA512-SUMS.txt') {
+              curl.exe -sSfL --retry 5 -o "$temp\$f" "$from/$f"
+              if ($LASTEXITCODE) { throw "Download failed: $f" }
+          }
+          foreach ($f in $files) {
+              $line = Get-Content "$temp\SHA512-SUMS.txt" | Where-Object { $_.EndsWith("  $f") }
+              if (-not $line -or (Get-FileHash "$temp\$f" -Algorithm SHA512).Hash -ne $line.Split(' ')[0]) { throw "Checksum does not match: $f" }
+          }
+          7z x "$temp\$($files[0])" -otools -y | Out-Null
+          if ($LASTEXITCODE) { throw 'Could not unpack Godot' }
+          $templates = "$env:APPDATA\Godot\export_templates\$env:GODOT_TEMPLATES"
+          New-Item -ItemType Directory -Force $templates | Out-Null
+          7z e "$temp\$($files[1])" "-o$templates" templates/version.txt templates/windows_release_x86_64.exe templates/windows_release_x86_64_console.exe -y | Out-Null
+          if ($LASTEXITCODE) { throw 'Could not unpack the export templates' }
+          Remove-Item "$temp\$($files[1])"
+
+      - name: Build the game
+        run: .\build.ps1
+
+      - name: Check that the game starts
+        run: .\.github\check-build.ps1
+
+      - name: Pack
+        run: |
+          $name = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME } else { 'test' }
+          $zip = "XJ220Racing-$name-windows.zip"
+          Push-Location build
+          7z a -tzip -mx=5 "..\$zip" *
+          if ($LASTEXITCODE) { throw 'Packing failed' }
+          Pop-Location
+          if ((Get-Item $zip).Length -ge 2GB) { throw 'The zip is over the 2 GB that GitHub allows per file' }
+          "ZIP=$zip" >> $env:GITHUB_ENV
+
+      - name: Make a draft release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create $env:GITHUB_REF_NAME $env:ZIP --draft --verify-tag --generate-notes --title "XJ 220 Racing $env:GITHUB_REF_NAME"
+          if ($LASTEXITCODE) { throw 'Making the release failed' }
+
+      - name: Keep the test build
+        if: github.ref_type != 'tag'
+        uses: actions/upload-artifact@v4
+        with:
+          name: XJ220Racing-test
+          path: ${{ env.ZIP }}
+          compression-level: 0
+          retention-days: 3
