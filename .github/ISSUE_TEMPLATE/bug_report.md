@@ -25,14 +25,13 @@ of posting details publicly.
 
 - Windows version:
 - GPU:
-- Desktop app or browser (which browser and version):
 - Build version or commit:
-- .NET SDK version (for build problems):
-- Country, track and game mode (quick race or championship):
+- Godot version (for build problems):
+- Country, track and game mode (quick race or season):
 
 ## Evidence
 
-Attach relevant screenshots or errors shown with the `debug` test switch.
+Attach relevant screenshots.
 Remove personal information and private save data.
 
 ## Additional Context

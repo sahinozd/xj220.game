@@ -10,12 +10,10 @@ Discuss substantial gameplay or architectural changes in an issue first.
 Search [existing issues](../../issues) first, then use the bug-report template.
 Include:
 
-- Windows version, GPU, and whether you ran the desktop app or the browser
-  version (and which browser).
+- Windows version and GPU.
 - The build or commit being tested.
 - Country and track, game mode, and reproducible steps.
-- Expected and actual behavior; a screenshot (the `--selftest` switch can make
-  one) or the errors shown with the `debug` test switch.
+- Expected and actual behavior; add a screenshot if you can.
 - Whether the issue involves saved progress.
 
 Do not upload personal information or private save data.
@@ -26,26 +24,19 @@ For vulnerabilities, follow [SECURITY.md](SECURITY.md), not a public bug report.
 1. Fork the repository and create a branch.
 2. Follow the build instructions in [README.md](README.md).
 3. Keep changes focused and follow [.editorconfig](.editorconfig).
-4. Check your change in the real game: play it, or capture it with
-   `XJ220Racing.exe --selftest out.png --demo --flags debug,track<N>`.
+4. Check your change in the real game: play it, and run the checks listed in the
+   README that touch your change.
 5. Update affected documentation and submit a pull request explaining the
    change, related issue and validation performed.
 
-```powershell
-.\build.ps1
-.\dist\XJ220Racing.exe --selftest out.png --demo --flags debug
-```
-
-The whole game is in [game/index.html](game/index.html); the Windows host is in
-[app](app). The game must keep working in both the desktop app and a browser
-through `serve.ps1`, and must keep running offline.
+The game is a Godot project in [project](project). It must keep running offline.
 
 ## Gameplay Safety
 
-- Preserve saved-data compatibility (the `gcr-save` entry in local storage), or
+- Preserve saved-data compatibility (`save.cfg` and `games.cfg`), or
   clearly document an intentional change.
 - Validate keyboard menu navigation when changing menus or screens.
-- Keep the original track layouts intact: changes to `ORIGINAL_LAYOUTS` should
+- Keep the original track layouts intact: changes to `project/data` should
   come from the disk data, not hand edits.
 - State what you actually tested. A successful build is not a playtest.
 
@@ -58,7 +49,7 @@ under MIT.
 Record the creator, source, license and redistribution permission for every
 asset contribution. Do not assume that an asset found online is free to
 redistribute. Third-party material keeps its own terms and must be listed in
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+[CREDITS.md](CREDITS.md).
 
 Do not add the original game's disk images, executables or other copyrighted
 game data to the repository.
