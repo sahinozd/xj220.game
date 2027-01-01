@@ -209,7 +209,7 @@ func wrap_text(f:Font,p:Vector2,s:String,sz:int,c:Color,w:float,lh:float)->float
 func draw_menu():
 	draw_texture_rect(bg_grad,Rect2(Vector2.ZERO,size),false); var x=clampf(size.x*.06,20,90); var fs=clampf(size.x*.08,46,92); var tot=fs*1.76+16+20+26+26+78+30+26+48+30+7*29+46+48; var y=maxf(10,(size.y-tot)/2)
 	spaced(f6,Vector2(x,y+8),"V12 SUPERCAR CHAMPIONSHIP",13,4,GOLD); y+=26; spaced(f7,Vector2(x,y+fs*.44),"XJ",fs,1,TEXT); y+=fs*.88; var q=int(fs); var X=x; for c in "220": draw_string_outline(f7,Vector2(X,y+fs*.44+f7.get_ascent(q)-(f7.get_ascent(q)+f7.get_descent(q))/2),c,0,-1,q,3,TEXT); X+=f7.get_string_size(c,0,-1,q).x+1
-	hollow(x,y+fs*.44,"220",q); y+=fs*.88+16; y=wrap_text(b4,Vector2(x,y),"Six makes, 12 countries and 36 races for the title. Watch your fuel, keep the car in one piece, brake early in the rain, and save your turbo for the straights.",17,MUTED,380,25.5)+26
+	hollow(x,y+fs*.44,"220",q); y+=fs*.88+16; y=wrap_text(b4,Vector2(x,y),"Six teams, 12 countries and 36 races for the title. Watch your fuel, keep the car in one piece, brake early in the rain, and save your turbo for the straights.",17,MUTED,380,25.5)+26
 	spaced(f5,Vector2(x,y+8),"PAINT",11,2,MUTED); spaced(f5,Vector2(x+62,y+8),game.PAINTS[game.paint_idx][0],13,1,TEXT); y+=26
 	for i in game.PAINTS.size():
 		var p=game.PAINTS[i]; var c=Vector2(x+14+(i%12)*34,y+14+(i/12)*34); var sel=i==game.paint_idx; hit(Rect2(c-Vector2(14,14),Vector2(28,28)),func(): game.set_paint(i),14)

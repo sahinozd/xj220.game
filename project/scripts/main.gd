@@ -13,9 +13,9 @@ var country:int:
 class Car:
 	var name:String; var hex:Color; var player:=false; var node:Node3D; var body:MeshInstance3D; var wheels:=[]; var fronts:=[]; var tail:StandardMaterial3D; var paint:ShaderMaterial; var mats:=[]
 	var prog:=0.0; var x:=0.0; var v:=0.0; var steer:=0.0; var lat:=0.0; var done:=false; var finish_t:=INF; var lap_idx:=-1; var lap_start:=0.0; var laps:=[]; var best:=INF; var hit_cd:=0.0; var slip:=0.0; var offroad:=false; var dive:=0.0; var spin:=0.0; var fade:=1.0
-	var skill:=0.9; var aggr:=0.5; var cons:=0.0; var react:=0.0; var boost:=1.0; var id:=0; var tgt:=INF; var w:=INF; var n:=0; var fwd:=Vector3.FORWARD
-	var throttle:=false; var brake:=false; var turbo_on:=false; var inp_steer:=0.0; var lamps_on:=false; var fx:CarFx
-	var seat:=0; var team:=0; var turbo:=100.0; var fuel:=100.0; var gear:=1; var manual:=false; var quick:=7.0; var out:=false # out = stopped without fuel
+	var skill:=0.9; var rank:=0.0; var aggr:=0.5; var cons:=0.0; var react:=0.0; var boost:=1.0; var id:=0; var tgt:=INF; var w:=INF; var n:=0; var fwd:=Vector3.FORWARD
+	var throttle:=false; var brake:=false; var turbo_on:=false; var boosting:=false; var inp_steer:=0.0; var lamps_on:=false; var fx:CarFx
+	var seat:=0; var slot:=0; var team:=0; var turbo:=100.0; var fuel:=100.0; var gear:=1; var manual:=false; var quick:=7.0; var out:=false # out = stopped without fuel
 	var pit:=0; var stand:=0.0; var pit_lap:=0; var pit_fill:=0.0; var filling:=false; var tank_t:=0.0 # pit: 0 racing, 1 on the way in, 2 standing, 3 leaving
 var T:Track; var world:World; var cars:=[]; var mode:="boot"; var race_t:=0.0; var count_t:=0.0; var cam:Camera3D; var cam_mode:=0; var shake:=0.0; var attract:=0.0; var paint_idx:=1; var last_lit:=0; var demo:=false; var paused_from:="race"; var muted:=false
 var cam_off:=Vector3.ZERO; var chase_init:=false; var cam_pos:=Vector3.ZERO; var cam_init:=false; var ui:UI; var music:AudioStreamPlayer; var sfx; var args:PackedStringArray; var finish_wait:=0.0; var laps:={}; var career:Career; var season:Career; var quick:=true; var picked:=-1; var before:=[]; var index:=[]; var loaded:=""; var busy:=false; var note:=""; var rand_state=RandomNumberGenerator.new()
@@ -33,7 +33,13 @@ func _ready():
 	if cam==null: cam=Camera3D.new(); add_child(cam)
 	cam.near=0.12; cam.far=4200; cam.fov=56; cam.current=true
 	sfx=Sfx.new(); add_child(sfx); setup_cars(); field=cars; reset_cars(); place_cars(0.0); quality()
-	print("ready after ",Time.get_ticks_msec()," ms"); ui.loading(false); to_menu(); Test.start(self)
+	print("ready after ",Time.get_ticks_msec()," ms"); ui.loading(false)
+	if not Test.wanted() or args.has("--intro"): await show_intro()
+	to_menu(); Test.start(self)
+func show_intro(): # the car slides into the studio; any key goes on to the menu
+	var i=Intro.new(); add_child(i); i.start(self)
+	if args.has("--intro"): Test.intro(self,i)
+	await i.over
 func quality():
 	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(),true)
 	for a in args:
@@ -113,19 +119,42 @@ func coat(c:Car,which:=-1):
 	c.hex=hexc(p[1])
 	for q in [["col",c.hex],["metal",p[2]],["rough",p[3]],["coat",p[4]],["flakes",p[5]],["flip",Color(hexc(p[6]),p[7]) if p.size()>6 else Color(0,0,0,0)]]: c.paint.set_shader_parameter(q[0],q[1])
 func reset_cars():
-	for i in range(1,20): var c=cars[i]; c.skill=(0.80+(((i*7)%19)/18.0)*0.24)*(1+country*0.01); c.aggr=((i*11)%19)/18.0; c.cons=1-((i*5)%19)/18.0; c.react=0.12+((i*13)%19)/18.0*0.38
-	cars[0].skill=.92; var order=range(1,20); order.insert(14,0)
+	for i in range(1,20): var c=cars[i]; c.rank=((i*7)%19)/18.0; c.aggr=((i*11)%19)/18.0; c.cons=1-((i*5)%19)/18.0; c.react=0.12+((i*13)%19)/18.0*0.38
+	cars[0].skill=.92; field_skill(); var order=range(1,20); order.insert(14,0)
 	if two: order.erase(SECOND); order.insert(15,SECOND)
 	for slot in 20:
-		var c=cars[order[slot]]; c.tgt=INF; c.w=INF; c.n=c.id%8; c.prog=-8.0-slot*9; c.x=2.6 if slot%2 else -2.6; c.v=0; c.steer=0; c.lat=0; c.done=false; c.finish_t=INF; c.lap_idx=-1; c.lap_start=0; c.laps=[]; c.best=INF; c.hit_cd=0; c.throttle=false; c.brake=false; c.turbo_on=false; c.fade=1.0; c.turbo=100.0; c.fuel=100.0; c.gear=1; c.manual=false; c.quick=7.0; c.out=false; c.pit=0; c.stand=0.0; c.filling=false; c.pit_fill=0.0; c.pit_lap=1+(c.id*7+selected)%2
+		var c=cars[order[slot]]; c.slot=slot; c.tgt=INF; c.w=INF; c.n=c.id%8; c.prog=-8.0-slot*9; c.x=2.6 if slot%2 else -2.6; c.v=0; c.steer=0; c.lat=0; c.done=false; c.finish_t=INF; c.lap_idx=-1; c.lap_start=0; c.laps=[]; c.best=INF; c.hit_cd=0; c.throttle=false; c.brake=false; c.turbo_on=false; c.fade=1.0; c.turbo=100.0; c.boosting=false; c.fuel=100.0; c.gear=1; c.manual=false; c.quick=7.0; c.out=false; c.pit=0; c.stand=0.0; c.filling=false; c.pit_fill=0.0; c.pit_lap=1+(c.id*7+selected)%2
 	for c in cars: if not (c in field): c.prog=-5000.0; c.done=true
+# ---------- how good the opponents are ----------
+var rival:=1.02 # the fastest opponent; grows and shrinks with how the player drives, and is saved
+func field_skill(): # from the fastest to the slowest, the differences between them stay
+	for c in cars: if c.id>0: c.skill=rival*(1.0+country*.004)*(.86+.14*c.rank)
+func human()->Car: # the better one when two play
+	if not two: return cars[0]
+	return cars[0] if progress_of(cars[0])>=progress_of(cars[SECOND]) else cars[SECOND]
+func speed_of(c:Car)->float: # average since the start
+	var from=-8.0-c.slot*9
+	return (T.L*LAPS-from)/c.finish_t if c.done and is_finite(c.finish_t) else (c.prog-from)/maxf(1.0,race_t)
+func learn(share:float): # compares the player with the three best opponents and moves them closer
+	if solo or (demo and not teach): return
+	var me=human()
+	var a=[]
+	for c in field: if not c.player and not c.out and c!=me: a.append(speed_of(c))
+	a.sort(); a.reverse()
+	if a.size()<3: return
+	var they=(a[0]+a[1]+a[2])/3.0
+	var ahead=speed_of(me)/they-1.0-me.slot*9.0/(T.L*LAPS) # the player starts behind and should be able to win
+	rival=clampf(rival+clampf(ahead*1.3*share,-.03,.09),.84,1.30)
+	field_skill()
+	if not demo: save_state()
+var teach:=false # tests only
 func physics(c:Car,dt:float):
 	var W=career if c.player and not demo else null # a damaged car pulls, brakes and steers less well
 	if W!=null: W.sel=c.seat
 	var M=Career.TEAMS[c.team] # each make has its own character
 	var k=T.k_at(c.prog); var G=T.grip*M[5]*(M[6] if T.d.env.get("wet",0.0)>.5 else 1.0); var top=TURBO_TOP if c.turbo_on else TOP; var kick=1.35 if c.turbo_on else 1.0
 	if W!=null: G*=W.grip(); kick=1.0+(kick-1.0)*W.boost(); top=TOP*W.top()+(top-TOP)*W.boost()
-	top*=M[3]; var lane=Pits.inside(T,c); c.offroad=absf(c.x)>8.3 and not lane; var a=0.0
+	top*=M[3]*(1.0 if c.player else 1.0+maxf(0.0,c.skill-1.12)*.5); var lane=Pits.inside(T,c); c.offroad=absf(c.x)>8.3 and not lane; var a=0.0
 	if c.fuel<=0.0 and not c.done: c.throttle=c.throttle and lane and c.v<5.0; c.turbo_on=false # in the pit lane the crew pushes
 	if c.brake: a=-28.0*(0.55+0.45*G)*(W.brakes() if W!=null else 1.0)
 	elif c.throttle: a=kick*(14.0*pow(maxf(0,1-c.v/top),0.8)+2)*(W.pull() if W!=null else 1.0)*M[4]*gear_pull(c)-1.5
@@ -205,13 +234,16 @@ func ai(c:Car,dt:float):
 	var v=c.v; var k=T.k_at(c.prog); var sf=minf(1,0.25+v/22); var live=mode=="race" or mode=="finish"; c.turbo_on=false
 	if live and race_t<c.react: c.throttle=false; c.brake=false; c.inp_steer=0; return
 	var sg=int(floor(c.prog/380.0)); var wob=c.cons*(0.6*sin(race_t*0.37+c.id*1.7)+0.4*sin(race_t*0.91+c.id*2.9)); var slip=live and not c.player and sg>0 and hash2(sg*7+c.id*131,c.id*17+3)<0.05*c.cons
-	var line=clampf(T.lerp_at(T.line_x,c.prog+4+v*0.22)+wob*0.7,-5.5,5.5); var mk=Career.TEAMS[c.team]; var target=minf(TOP*c.skill*c.boost*mk[3],T.lerp_at(T.line_v,c.prog+v*0.12)*sqrt(c.skill*mk[5]*(mk[6] if T.d.env.get("wet",0.0)>.5 else 1.0))*(1+0.012*wob)*(1.08 if slip else 1.0))
+	var room=T.open(c.prog-3.0,24.0+v*1.9); var lo=maxf(-5.5,room.x+1.3); var hi=minf(5.5,room.y-1.3) # closed lanes ahead
+	var sure=clampf((c.skill-.94)/.14,0.0,1.0) # the better ones brake later and come closer to the limit in bends
+	var line=clampf(T.lerp_at(T.line_x,c.prog+4+v*0.22)+wob*0.7*(1.0-.5*sure),lo,hi); var mk=Career.TEAMS[c.team]; var target=minf(TOP*c.skill*c.boost*mk[3],lerpf(T.lerp_at(T.line_v,c.prog+v*0.12),T.lerp_at(T.line_late,c.prog+v*0.10),sure)*sqrt(minf(1.055,c.skill)*mk[5]*(mk[6] if T.d.env.get("wet",0.0)>.5 else 1.0))*(1+0.012*wob)*(1.08 if slip else 1.0))
 	var near=[]; for o in field: if o!=c: var ds=gap(c,o); if ds>-16 and ds<90: near.append(o); near.append(ds)
-	for i in range(0,near.size(),2): var o=near[i]; var ds=near[i+1]; if ds<-5 and ds>-14 and o.v>v-0.5 and absf(k)<0.004: line=clampf(line+clampf(o.x-line,-1.6,1.6)*c.aggr,-5.5,5.5)
+	for i in range(0,near.size(),2): var o=near[i]; var ds=near[i+1]; if ds<-5 and ds>-14 and o.v>v-0.5 and absf(k)<0.004: line=clampf(line+clampf(o.x-line,-1.6,1.6)*c.aggr,lo,hi)
 	c.n=(c.n+1)%8
 	if c.n==0:
 		var best=1e9; var pick=INF; var turn=1+minf(3,absf(k)*v*v*0.05)
 		for L in LANES:
+			if L!=INF and (L<lo-.01 or L>hi+.01): continue
 			var x=line if L==INF else L; var cost=absf(x-line)*0.16*turn+absf(x-c.x)*0.1+(0.0 if L==c.tgt else 0.35)
 			for i in range(0,near.size(),2):
 				var o=near[i]; var ds=near[i+1]; var close=target-o.v; var reach=12+maxf(0,v-o.v)*2.6+v*0.2
@@ -220,13 +252,20 @@ func ai(c:Car,dt:float):
 				elif ds>0 and ds<reach and close>0.3: var g=absf(x-o.x); if g<2.6: cost+=(1-g/2.6)*(1-ds/reach*0.8)*(2.4+c.aggr*2.2)*minf(1,close/3)
 			if cost<best: best=cost; pick=L
 		c.tgt=pick
-	var goal=line if c.tgt==INF else c.tgt; if c.w==INF: c.w=c.x
+	if live and c.skill>.98 and not c.done: # turbo on the straights, from the same tank the player has
+		if c.turbo<4.0: c.boosting=false
+		elif c.turbo>lerpf(96.0,35.0,clampf((c.skill-.98)/.16,0.0,1.0)): c.boosting=true
+		var far=((c.pit_lap if c.pit_lap<LAPS else LAPS)*T.L-c.prog)/T.L # laps until the tank is filled or the race is over
+		c.turbo_on=c.boosting and v>24.0 and c.fuel>far*burn*1.12+3.0 and target>=TOP*.97 and T.lerp_at(T.line_late,c.prog+v*1.4)>TOP and absf(c.inp_steer)<.5
+		if c.turbo_on: target=minf(target*1.25,TURBO_TOP)
+	var goal=line if c.tgt==INF else clampf(c.tgt,lo,hi); if c.w==INF: c.w=c.x
 	var rate=(4.2 if c.tgt==INF else 3.4)*minf(1,v/15+0.15)*T.grip; c.w+=clampf(goal-c.w,-rate*dt,rate*dt); var w=c.w
 	for i in range(0,near.size(),2):
 		var o=near[i]; var ds=near[i+1]; var dx=o.x-c.x
 		if absf(ds)<6.5 and absf(dx)<3 and (absf(dx)>1.6 or absf(ds)<4.7): w=minf(w,o.x-2.35) if dx>0 else maxf(w,o.x+2.35)
 		elif ds>=5 and ds<70 and absf(dx)<2.15: target=minf(target,maxf(0,o.v+(ds-7.5)*(0.55+0.25*c.aggr)))
-	w=clampf(w,-5.85,5.85); c.w=clampf(c.w,w-1.5,w+1.5); var ff=(0.3*k*v*v+(T.lerp_at(T.line_sl,c.prog)*v if c.tgt==INF else 0.0))/(15*T.grip*sf)
+	w=clampf(w,maxf(-5.85,lo-.25),minf(5.85,hi+.25)); if w>c.x+6.0 or w<c.x-3.2: target=minf(target,maxf(22.0,v-6.0)) # no room to move over yet: brake
+	c.w=clampf(c.w,w-1.5,w+1.5); var ff=(0.3*k*v*v+(T.lerp_at(T.line_sl,c.prog)*v if c.tgt==INF else 0.0))/(15*T.grip*sf)
 	c.throttle=v<target-0.2; c.brake=v>target+1.6; c.inp_steer=clampf((w-c.x)*0.3+ff,-1,1)
 func key(a,b)->bool: return Input.is_physical_key_pressed(a) or Input.is_physical_key_pressed(b)
 func player_input(c:Car,dt:float): drivers[c.seat].read(c,two,dt)
@@ -277,9 +316,15 @@ func step(dt:float):
 		if c.out: c.throttle=false; c.brake=true; c.turbo_on=false
 		elif not c.player or c.done or mode!="race" or demo: ai(c,dt)
 		else: player_input(c,dt); c.turbo=maxf(0,c.turbo-24*dt) if c.turbo_on else minf(100,c.turbo+5*dt); refuel(c,dt)
+		if not c.player or demo: c.turbo=maxf(0,c.turbo-24*dt) if c.turbo_on else minf(100,c.turbo+5*dt)
 		if not c.player: c.boost=1+clampf((lead-c.prog)/1600.0,-0.02,0.03)
 		if c.done and not c.player: c.throttle=c.v<TOP*0.55; c.brake=false
 		physics(c,dt)
+		if world.side.hit(c): # a pole of a closed lane
+			c.v*=.955
+			if c.player and c.hit_cd<=0.0:
+				c.hit_cd=.12; sfx.pole(clampf(c.v/70.0,0,1)); jolt(c,.22)
+				if career and not demo: career.sel=c.seat; career.crash(.05,rand_state)
 	collide()
 	if mode=="race" and not demo: dry(dt)
 	for c in field:
@@ -291,9 +336,11 @@ func step(dt:float):
 			c.best=minf(c.best,lt)
 			if c.player and li<LAPS: sfx.lap()
 		c.lap_start=race_t; c.lap_idx=li
+		if c==human() and li==1 and mode=="race" and not solo: learn(.5)
 		if c.player and li==LAPS-1 and mode=="race" and not solo: ui_of(c).flash("Final lap\n"+("Last "+fmt(c.laps[-1])+" secs" if c.laps else ""),UI.GOLD,1.8)
 		if li>=LAPS and not c.done and racing and not solo:
 			c.done=true; c.finish_t=race_t
+			if c==human(): learn(1.0)
 			if c.player: var pl=standings().find(c)+1; ui_of(c).flash("Finish\n%d%s place · %s"%[pl,nth(pl),fmt(race_t)],UI.GOLD,2.4); sfx.finish(); over_yet()
 	if mode=="race" or mode=="finish":
 		var p=cars[0]; sfx.engine(rpm_of(p.v,p.gear),1.0 if p.throttle else 0.3,p,world.B)
@@ -309,6 +356,7 @@ func dry(dt:float): # warnings, and the end of the race for who has run out of f
 			if h.v<.8 and not Pits.inside(T,h): h.out=true; h.v=0.0; ui_of(h).flash("Out of fuel\nThe race is over",UI.RED,2.4); over_yet()
 		elif h.fuel<16.0 and h.tank_t<=0.0 and not h.filling: ui_of(h).toast("Fuel low · pit lane after the start"); h.tank_t=12.0
 func place_cars(dt:float,ahead:=0.0): # ahead: time since the last whole step, so that movement is the same in every picture
+	if podium!=null: return # the winners' cars stand beside the rostrum
 	for c in cars:
 		c.node.visible=c in field and (c.fade>.02 or c.player)
 		if not (c in field): continue
@@ -368,6 +416,7 @@ func _process(dt:float):
 	if mode!="paused":
 		acc+=d; var n=0
 		while acc>=1.0/120 and n<8: step(1.0/120); acc-=1.0/120; n+=1
+		world.side.step(d,[cam_pos] if not two else [cars[0].node.position,cars[SECOND].node.position])
 		place_cars(d,0.0 if args.has("--nosmooth") else acc); update_camera(d)
 		if finish_wait>0: finish_wait-=d; if finish_wait<=0: show_results()
 	if get_window().current_screen!=paced_for: pace() # moved to another screen
@@ -383,7 +432,7 @@ func to_menu():
 func start_race():
 	leave_podium(); field=[cars[0]] if solo else cars; set_two(drivers_n==2 and not solo and not demo)
 	burn=44.0; thirst=burn/maxf(20.0,T.L/52.0)/.95
-	reset_cars(); split(two); place_cars(0); race_t=0; count_t=3.6; last_lit=0; chase_init=false; finish_wait=0; ui.race_start(); mode="race" if demo else "count"; ui.lights=-1 if demo else 0; sfx.on(); player.race(selected)
+	reset_cars(); world.side.reset(); split(two); place_cars(0); race_t=0; count_t=3.6; last_lit=0; chase_init=false; finish_wait=0; ui.race_start(); mode="race" if demo else "count"; ui.lights=-1 if demo else 0; sfx.on(); player.race(selected)
 	eye2={"off":Vector3.ZERO,"init":false,"pos":Vector3.ZERO,"mode":cam_mode,"shake":0.0,"cam":halves[1].cam if two else cam}
 	if two: ui2.race_start(); ui2.lights=ui.lights
 	for q in drivers: q.mouse_x=0.0; q.down={}
@@ -491,7 +540,7 @@ func _unhandled_key_input(e):
 func save_state():
 	if Test.active: return
 	var c=ConfigFile.new()
-	for q in [["paint",paint_idx],["paint2",paint2],["laps",laps],["circuit",clampi(selected,0,35)],["player",player.keep()],["drivers",[drivers[0].keep(),drivers[1].keep()]],["players",drivers_n],["own",own],["picture",picture],["quality3",good]]: c.set_value("g",q[0],q[1])
+	for q in [["paint",paint_idx],["paint2",paint2],["laps",laps],["circuit",clampi(selected,0,35)],["player",player.keep()],["drivers",[drivers[0].keep(),drivers[1].keep()]],["players",drivers_n],["own",own],["rival",rival],["picture",picture],["quality3",good]]: c.set_value("g",q[0],q[1])
 	c.save("user://save.cfg")
 func load_state():
 	var c=ConfigFile.new()
@@ -507,6 +556,7 @@ func load_state():
 	for i in dr.size(): drivers[i].take(dr[i])
 	drivers_n=clampi(c.get_value("g","players",1),1,2)
 	own=c.get_value("g","own",false)
+	rival=clampf(c.get_value("g","rival",1.02),.84,1.30)
 	picture=clampi(c.get_value("g","picture",1),0,2)
 	good=c.get_value("g","quality3",{})
 # keeps the drive smooth. While driving only the resolution changes, in small steps. How edges are smoothed (the costliest part)

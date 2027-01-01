@@ -35,6 +35,9 @@ func bump(v:float): # against another car
 	if quiet: return
 	shot(lib.bump,clampf(.35+.6*v,.3,.95),randf_range(.88,1.18))
 	if v>.45: shot(lib.scrape,.5*v,randf_range(.9,1.15))
+func pole(v:float): # a plastic pole against the bumper
+	if quiet: return
+	shot(lib.bump,.22+.35*v,randf_range(1.9,2.4))
 func beep(f,d): shot(wav(int(d*22050),22050,false,func(i,t): return (1.0 if sin(TAU*f*t)>0 else -1.0)*.8*minf(1,(d-t)*30)),.22)
 func lap(): shot(lib.lap,.75)
 func finish(): shot(lib.finish,.95)

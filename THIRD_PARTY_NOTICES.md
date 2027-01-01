@@ -42,7 +42,7 @@ components; their notices are listed in
 | Land outlines of the world map from [Natural Earth](https://www.naturalearthdata.com) | Public domain | Nothing; credit is given anyway |
 | Trees, plants, rocks, textures and skies from [Poly Haven](https://polyhaven.com) | CC0 1.0 | Nothing; credit is given anyway |
 | Recordings from [BigSoundBank](https://bigsoundbank.com) | CC0 1.0 | Nothing; credit is given anyway |
-| Spectators from [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) | MIT | Keep [LICENSE-Rocketbox.md](LICENSE-Rocketbox.md) with the game |
+| Spectators, drivers and their movements from [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) | MIT | Keep [LICENSE-Rocketbox.md](LICENSE-Rocketbox.md) with the game |
 | Fonts [Chakra Petch](https://github.com/cadsondemak/Chakra-Petch) and [Barlow](https://github.com/jpt/barlow) | [SIL Open Font License 1.1](https://openfontlicense.org/) | Keep `OFL-ChakraPetch.txt` and `OFL-Barlow.txt` with the game |
 
 The licenses of the car and building models cover the modellers' work only, not a
