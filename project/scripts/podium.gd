@@ -5,7 +5,6 @@ var t:=0.0
 var mid:=Vector3.ZERO
 var out:=Vector3.ZERO # towards the stand
 var along:=Vector3.ZERO
-const WHO=["Male_Adult_05","Male_Adult_11","Female_Adult_08","Male_Adult_01","Female_Adult_11","Male_Adult_14"]
 func setup(g,first:Array):
 	on=true
 	var W=g.world
@@ -24,7 +23,6 @@ func setup(g,first:Array):
 	var cols=[Color("#e2b23c"),Color("#c6ccd4"),Color("#b9743c")]
 	var tall=[1.05,.72,.48]
 	var xs=[0.0,-2.15,2.15]
-	var used=[]
 	for i in mini(3,first.size()):
 		var h=tall[i]
 		W.bx(root,Vector3(2.05,h,1.9),Vector3(xs[i],.16+h*.5,0),white)
@@ -32,26 +30,10 @@ func setup(g,first:Array):
 		var num=W.plain(Color.WHITE,0.0,.5)
 		num.albedo_texture=W.panel_tex(str(i+1),"#e6e6e1","#14171d",128,128,112)
 		W.face(root,Vector2(.46,.46),Vector3(xs[i],.16+h*.5,.956),num)
-		# the driver, waving
-		var face_of=int(first[i].id)*5%WHO.size()
-		while face_of in used: face_of=(face_of+1)%WHO.size() # never the same person twice
-		used.append(face_of)
-		var me:Mesh=load("res://baked/people/%s.res"%WHO[face_of])
-		for s in me.get_surface_count():
-			var m=me.surface_get_material(s)
-			if not (m in W.people_mats): W.people_mats.append(m)
-		var mm=MultiMesh.new()
-		mm.transform_format=MultiMesh.TRANSFORM_3D
-		mm.use_custom_data=true
-		mm.mesh=me
-		mm.instance_count=1
-		mm.set_instance_transform(0,Transform3D())
-		mm.set_instance_custom_data(0,Color(.3*i,[.25,.75,0.0][i],.35*i,.5))
-		var man=MultiMeshInstance3D.new()
-		man.multimesh=mm
+		var man=Driver.new()
 		man.position=Vector3(xs[i],.16+h+.045,.05)
-		man.custom_aabb=AABB(Vector3(-1.2,-.2,-1.2),Vector3(2.4,2.8,2.4))
 		root.add_child(man)
+		man.setup(W,i,first[i],int(first[i].id)+1)
 		root.add_child(cup(cols[i],Vector3(xs[i]+.62,.16+h+.045,.55),[1.0,.8,.7][i]))
 	# wall with sponsors behind
 	W.bx(root,Vector3(9.4,3.6,.10),Vector3(0,1.9,-1.95),dark)

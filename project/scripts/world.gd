@@ -20,14 +20,14 @@ func build(track:Track,report:=Callable()):
 		if a.begins_with("--skip="): skip=a
 	var n0=0
 	var done=0
-	for w in ["sky","houses","forest","maps","land","road","rail","poles","grass","rocks","plants","signs","stand","pits","sea","lamps","weather","airship"]:
+	for w in ["sky","houses","clear_bridges","forest","maps","land","road","rail","poles","grass","rocks","plants","signs","roadside","stand","pits","sea","lamps","weather","airship"]:
 		if not skip.contains(w) or w=="maps": call(w)
 		lap_time(w)
 		parts[w]=get_children().slice(n0)
 		n0=get_child_count()
 		if report.is_valid():
 			done+=1
-			report.call(done/18.0)
+			report.call(done/20.0)
 			await get_tree().process_frame
 # ---------- sky, sun and haze ----------
 func sky():
@@ -327,7 +327,7 @@ func forest():
 		var rc=Vector2(x-T.cx,z-T.cz).length()
 		if rc>1560: continue
 		var inside=rc<T.size*0.5+60
-		if inside and T.near(x,z)<44.0: continue
+		if T.near(x,z)<44.0: continue # everywhere: long circuits reach outside the circle
 		var y=T.land(x,z)
 		if B.coast and y<T.d.seaY+3.0: continue
 		var sl=Vector2(T.land(x+5,z)-y,T.land(x,z+5)-y).length()/5.0
@@ -1256,6 +1256,13 @@ func beam(par,a:Vector3,b:Vector3,w:float,mat): # a square tube from a to b
 	var x=y.cross(Vector3(0,0,1) if absf(y.z)<0.9 else Vector3(1,0,0)).normalized()
 	m.transform=Transform3D(Basis(x,y,x.cross(y)),(a+b)*0.5)
 	par.add_child(m)
+var side:Roadside
+var bank:ShaderMaterial
+func clear_bridges(): Roadside.keep_free(T,house_spots,T.road)
+func roadside():
+	side=Roadside.new()
+	add_child(side)
+	side.setup(self)
 func signs():
 	var dark=plain(Color(.09,.10,.11),0.5,0.45)
 	var alu=plain(Color(.72,.74,.76),0.8,0.35)

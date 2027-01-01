@@ -19,7 +19,11 @@ static func start(g):
 		if a=="--versus": kind="versus"
 		if a.begins_with("--twin="): kind="twin"; dir=a.substr(7); DirAccess.make_dir_recursive_absolute(dir)
 		if a=="--hands": kind="hands"
+		if a.begins_with("--clear="): kind="clear"; dir=a.substr(8)
+		if a.begins_with("--film="): kind="film"; dir=a.substr(7)
 		if a=="--race": kind="race"
+		if a.begins_with("--duel="): kind="duel"; dir=a.substr(7)
+		if a.begins_with("--rostrum="): kind="rostrum"; dir=a.substr(10); DirAccess.make_dir_recursive_absolute(dir)
 		if a=="--ab": kind="ab"
 		if a=="--load": kind="load"
 		if a=="--cost": kind="cost"
@@ -37,7 +41,7 @@ static func start(g):
 		if a.begins_with("--objects="): kind="objects"; dir=a.substr(10)
 		if a.begins_with("--plan="): for q in a.substr(7).split(";"): plan.append(q.split_floats(","))
 	active=kind!=""; if not active: return
-	AudioServer.set_bus_mute(0,true)
+	if kind!="film" or not OS.has_feature("movie"): AudioServer.set_bus_mute(0,true)
 	if kind=="load": g.bye()
 	if kind=="thumb": thumb(g)
 	if kind=="pops": pops(g)
@@ -54,6 +58,16 @@ static func start(g):
 	if kind=="versus": versus(g)
 	if kind=="twin": twin(g)
 	if kind=="hands": hands(g)
+	if kind=="clear":
+		var clear=load("res://dev/clear.gd").new()
+		g.add_child(clear)
+		clear.begin(g,dir)
+	if kind=="film":
+		var film=load("res://dev/film.gd").new()
+		g.add_child(film)
+		film.begin(g,dir)
+	if kind=="duel": duel(g)
+	if kind=="rostrum": rostrum(g)
 	if kind=="tour": tour(g)
 	if kind=="edit": edit(g)
 	if kind=="cost": cost(g)
@@ -89,6 +103,46 @@ static func shots(g):
 			g.cars[k].best=41.0+k
 		for k in 330: await g.get_tree().process_frame
 		await snap(g,"results")
+	g.bye()
+static func duel(g): # --duel=SKILL,RACES[,OPPONENTS]: a stand-in of fixed skill drives the player's car; do the opponents adapt to it?
+	g.sfx.quiet=true; g.demo=true; g.teach=true; g.set_process(false)
+	var q=dir.split_floats(",")
+	if q.size()>2: g.rival=q[2] # how good the opponents are at first
+	for r in int(q[1]):
+		var before=g.rival; g.start_race(); g.cars[0].skill=q[0]; g.cars[0].rank=0.0; g.mode="race"
+		var n=0; var t0=[]; var off=0
+		while not g.cars.all(func(c): return c.done) and n<120*400:
+			g.step(1.0/120); n+=1
+			for c in g.cars: if c.offroad and c.pit==0: off+=1
+			for o in g.world.side.falls: if not (o.q in t0): t0.append(o.q)
+			if n%12==0: g.world.side.step(.1,[Vector3(1e6,0,0)])
+			if g.cars[0].done and n>120*400: break
+		for c in g.cars: if not c.done: print("NOT HOME car ",c.id," lap ",c.lap_idx," at ",snappedf(fposmod(c.prog,g.T.L),.1)," of ",g.T.L," x ",c.x," v ",c.v," pit ",c.pit," off ",c.offroad," fuel ",c.get("fuel")," damage ",c.get("dmg"))
+		var S=g.standings(); var me=S.find(g.cars[0])+1
+		print("DUEL %s skill %.2f race %d: place %2d, time %.1f, best rivals %s, rival %.3f -> %.3f, poles %d, off %.1f s, home %d"%[g.T.d.name,q[0],r+1,me,g.cars[0].finish_t,S.filter(func(c): return c.id>0).slice(0,3).map(func(c): return snappedf(c.finish_t,.1)),before,g.rival,t0.size(),off/120.0,g.cars.filter(func(c): return c.done).size()]+", least fuel %.1f"%g.cars.map(func(c): return c.fuel).min())
+	g.bye()
+static func intro(g,i): # --intro --pics=DIR: pictures of the start
+	for a in g.args: if a.begins_with("--pics="): dir=a.substr(7); DirAccess.make_dir_recursive_absolute(dir)
+	if dir=="": return
+	AudioServer.set_bus_mute(0,true)
+	for at in [.9,1.5,2.4,3.3,4.2,5.4,6.6]:
+		while is_instance_valid(i) and i.t<at: await g.get_tree().process_frame
+		if is_instance_valid(i): await snap(g,"i%02d"%int(at*10))
+	if is_instance_valid(i): await i.over
+	await g.get_tree().create_timer(1.5).timeout
+	await snap(g,"menu"); g.bye()
+static func rostrum(g): # the first three, from far and close
+	for k in 20: await g.get_tree().process_frame
+	g.demo=true; g.start_race(); g.mode="race"; g.show_results()
+	for at in [1.5,4.0,8.5,12.0]:
+		while g.podium.t<at: await g.get_tree().process_frame
+		await snap(g,"r%02d"%int(at))
+	g.set_process(false); var P=g.podium
+	for q in 3:
+		var m=P.mid+P.along*[0.0,2.15,-2.15][q]*1.0
+		g.cam.look_at_from_position(m-P.out*3.1+P.along*.7+Vector3(0,2.5,0),m+Vector3(0,[2.2,1.95,1.7][q],0)); g.cam.fov=42
+		for k in 6: await g.get_tree().process_frame
+		await snap(g,"close%d"%q)
 	g.bye()
 static func race(g):
 	g.sfx.quiet=true

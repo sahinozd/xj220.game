@@ -4,8 +4,8 @@ const HALF=7.0; const KERB=1.3; const SHOULDER=8.2; const WALL=13.7; const BARRI
 var N:int; var L:float; var step:float; var px:PackedFloat32Array; var py:PackedFloat32Array; var pz:PackedFloat32Array; var rx:PackedFloat32Array; var rz:PackedFloat32Array; var k:PackedFloat32Array
 var tx:PackedFloat32Array; var ty:PackedFloat32Array; var tz:PackedFloat32Array
 var cx:float; var cz:float; var size:float; var grid:PackedFloat32Array; var gn:int; var ge:float; var gs:float; var d:Dictionary
-var line_x:PackedFloat32Array; var line_sl:PackedFloat32Array; var line_v:PackedFloat32Array
-var bins:={}; var grip:=1.0
+var line_x:PackedFloat32Array; var line_sl:PackedFloat32Array; var line_v:PackedFloat32Array; var line_late:PackedFloat32Array
+var bins:={}; var grip:=1.0; var road:={}; var lo:PackedFloat32Array; var hi:PackedFloat32Array # lo..hi: the open part of the road
 func _init(index:int,name:=""):
 	d=read(name if name!="" else "res://data/t%02d.bin"%index)
 	N=d.N; L=d.L; step=d.step; px=d.PX; py=d.PY; pz=d.PZ; rx=d.RX; rz=d.RZ; k=d.K
@@ -20,6 +20,14 @@ func _init(index:int,name:=""):
 				bins[key].append(i)
 	if d.has("line_x"): line_x=d.line_x; line_sl=d.line_sl; line_v=d.line_v
 	else: _race_line()
+	_late()
+	road=Roadside.read(index if name=="" else -1,self); Roadside.limits(self,road)
+func open(s:float,ahead:float)->Vector2: # the narrowest place between here and there
+	var a=-HALF; var b=HALF
+	if road.closed.is_empty(): return Vector2(a,b)
+	var q=int(fposmod(s,L)/step)
+	for i in range(0,int(ahead/step)+1,2): a=maxf(a,lo[(q+i)%N]); b=minf(b,hi[(q+i)%N])
+	return Vector2(a,b)
 static func read(path:String)->Dictionary:
 	var f=FileAccess.open_compressed(path,FileAccess.READ,FileAccess.COMPRESSION_ZSTD)
 	var q:Dictionary=f.get_var()
@@ -55,6 +63,11 @@ func side_y(i:int,off:float)->float: # ground height beside the road, off = metr
 	var h=y-0.05-0.40*sm(HALF+KERB,15.2,a)-0.15*sm(15.2,17.0,a)
 	h=lerpf(h,land(x,z),sm(16.0,24.0,a)); return h+bump(x,z)*sm(8.6,10.5,a)*(1.0-sm(20.0,24.0,a))
 func ground(x:float,z:float)->float: return land(x,z)
+func _late(): # the same line for who dares to brake late
+	var v=PackedFloat32Array(); v.resize(N); var brk=28.0*(0.55+0.45*grip)*0.86
+	for i in N: var A=0.3*absf(k[i])+1e-6; var q=line_sl[i]*signf(k[i]); v[i]=minf(130,(-q+sqrt(q*q+4*A*14.2*grip))/(2*A))
+	for i in range(2*N-1,-1,-1): var a=i%N; v[a]=minf(v[a],sqrt(v[(i+1)%N]*v[(i+1)%N]+2*brk*step))
+	line_late=v
 func _race_line():
 	var x=PackedFloat32Array(); x.resize(N); var lim=HALF-1.7
 	for h in [24,16,10,6,3]:

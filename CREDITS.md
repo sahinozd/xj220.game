@@ -32,8 +32,8 @@ All rescaled, relit and, where needed, reduced in detail or freed from their gro
 
 CC0: "Traditional Irish Cottage - Rathkeale - Limerick" by The Hunt Museum, https://sketchfab.com/3d-models/traditional-irish-cottage-rathkeale-limerick-75811f72c1d54c609a3c2e1778d4066d
 
-## Spectators
-Microsoft Rocketbox avatars, https://github.com/microsoft/Microsoft-Rocketbox, MIT licence (text in LICENSE-Rocketbox.md). Animated and reduced in detail.
+## Spectators and racing drivers
+Microsoft Rocketbox avatars, https://github.com/microsoft/Microsoft-Rocketbox, MIT licence (text in LICENSE-Rocketbox.md). The spectators are animated and reduced in detail; the drivers on the rostrum wear a race suit and helmet made for this game, and move with the library's recorded movements.
 
 ## Poly Haven (CC0, https://polyhaven.com)
 Trees, shrubs, ferns, grass, rocks, electricity poles, ground, sand, snow, asphalt and stone textures, and all skies.

@@ -34,7 +34,10 @@ straight out of the game's data on the old disk images.
   sandstorms. Grip changes with it, so brake earlier in the rain and on snow.
 - Choose from **24 paints**, from classic Jaguar colours to metallic, matt and colour-shifting ones.
 - Fight **opponents that race properly**: they follow a racing line, brake for corners, look for a gap,
-  leave room alongside, defend, and sometimes make a mistake.
+  leave room alongside, defend, use their turbo, and sometimes make a mistake. They **adapt to how well you drive**:
+  win and they get faster, struggle and they ease off.
+- Pass under **bridges**, read the **corner signs** and mind the **poles that close a lane**, in the places where the
+  1992 game had them. Hit a pole and it flies, but it costs you speed.
 - Listen to the **original Amiga soundtrack**.
 
 Run `build\XJ220Racing.exe`. It runs offline and needs no installation. Saves are kept per Windows user in
@@ -106,7 +109,8 @@ Each track has its own weather, taken from the original game's per-track weather
 
 The original had 36 tracks; 35 of them survive on the disks (see
 [tools/original-tracks.png](tools/original-tracks.png)). England's first track is not on the disks, so that
-one is generated.
+one is generated. Its bridges and closed lane are our own as well, and so are the closed lanes of Loire
+Backroads and Autobahn Annex: the original warns of them in words, but the track data does not say where they are.
 
 ## Build and Run
 
@@ -150,6 +154,9 @@ Open `project/project.godot` in Godot, or run it straight away:
 | [project/scripts/world.gd](project/scripts/world.gd) | Builds the landscape, road, trees, buildings, crowd and weather |
 | [project/scripts/biome.gd](project/scripts/biome.gd) | How each country and kind of weather looks |
 | [project/scripts/track.gd](project/scripts/track.gd) | Reads a circuit and calculates heights along the road |
+| [project/scripts/roadside.gd](project/scripts/roadside.gd) | Bridges, corner signs and the poles of closed lanes |
+| [project/scripts/intro.gd](project/scripts/intro.gd) | The car driving in at the start |
+| [project/scripts/podium.gd](project/scripts/podium.gd), [driver.gd](project/scripts/driver.gd) | The rostrum and the drivers on it |
 | [project/scripts/career.gd](project/scripts/career.gd) | Season, money, damage, repairs and saved games |
 | [project/scripts/ui.gd](project/scripts/ui.gd) | The race display and the main menu |
 | [project/scripts/screens.gd](project/scripts/screens.gd) | The other screens: options, map, repairs, CD player, results |
@@ -176,6 +183,10 @@ the window.
 | --- | --- |
 | `dev/check.sh` | Syntax of all scripts |
 | `dev/run.sh --track=N --race` | Lets the drivers finish a race and prints the result |
+| `dev/run.sh --track=N --duel=SKILL,RACES` | Whether the opponents adapt to a driver of fixed skill (about 1.0), and how many poles are hit |
+| `dev/run.sh --intro --pics=DIR` | Pictures of the start of the game |
+| `dev/run.sh --rostrum=DIR` | Pictures of the drivers on the rostrum |
+| `dev/run.sh --clear=0,35` | Whether trees stand on the road, on all circuits |
 | `dev/run.sh --tour=DIR` | Walks through every menu and a short season, and saves pictures |
 | `dev/run.sh --twin=DIR` | A short race with two players, and saves pictures |
 | `dev/run.sh --edit=DIR` | Builds, saves and drives a circuit in the track editor |
