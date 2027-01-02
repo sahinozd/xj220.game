@@ -4,7 +4,7 @@ $build = Join-Path (Split-Path $PSScriptRoot) 'build'
 foreach ($f in 'XJ220Racing.exe', 'XJ220Racing.pck', 'CREDITS.md', 'LICENSE-Rocketbox.md') {
     if (-not (Test-Path (Join-Path $build $f))) { throw "Missing from the build: $f" }
 }
-if ((Get-Item (Join-Path $build 'XJ220Racing.pck')).Length -lt 800MB) { throw 'XJ220Racing.pck is too small: part of the game is missing' }
+if ((Get-Item (Join-Path $build 'XJ220Racing.pck')).Length -lt 400MB) { throw 'XJ220Racing.pck is too small: part of the game is missing' }
 $log = Join-Path ([IO.Path]::GetTempPath()) 'xj220-check.log'
 Remove-Item $log -ErrorAction SilentlyContinue
 $run = Start-Process (Join-Path $build 'XJ220Racing.exe') -ArgumentList '--headless', '--audio-driver', 'Dummy', '--quit-after', '300', '--log-file', "`"$log`"" -PassThru

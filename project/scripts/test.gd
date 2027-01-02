@@ -20,8 +20,11 @@ static func start(g):
 		if a.begins_with("--twin="): kind="twin"; dir=a.substr(7); DirAccess.make_dir_recursive_absolute(dir)
 		if a=="--hands": kind="hands"
 		if a.begins_with("--clear="): kind="clear"; dir=a.substr(8)
+		if a.begins_with("--views="): kind="views"; dir=a.substr(8)
+		if a.begins_with("--used="): kind="used"; dir=a.substr(7)
 		if a.begins_with("--bridges="): kind="bridges"; dir=a.substr(10)
 		if a.begins_with("--film="): kind="film"; dir=a.substr(7)
+		if a.begins_with("--grid="): kind="grid"; dir=a.substr(7); DirAccess.make_dir_recursive_absolute(dir)
 		if a=="--race": kind="race"
 		if a.begins_with("--duel="): kind="duel"; dir=a.substr(7)
 		if a.begins_with("--rostrum="): kind="rostrum"; dir=a.substr(10); DirAccess.make_dir_recursive_absolute(dir)
@@ -59,7 +62,10 @@ static func start(g):
 	if kind=="versus": versus(g)
 	if kind=="twin": twin(g)
 	if kind=="hands": hands(g)
+	if kind=="grid": var gr=load("res://dev/grid.gd").new(); g.add_child(gr); gr.begin(g,dir)
 	if kind=="bridges": var br=load("res://dev/bridges.gd").new(); g.add_child(br); br.begin(g,dir)
+	if kind=="used": var us=load("res://dev/used.gd").new(); g.add_child(us); us.begin(g,dir)
+	if kind=="views": var vw=load("res://dev/views.gd").new(); g.add_child(vw); vw.begin(g,dir)
 	if kind=="clear":
 		var clear=load("res://dev/clear.gd").new()
 		g.add_child(clear)
@@ -480,16 +486,22 @@ static func thumb(g):
 	g.ui.visible=false
 	var at=900.0
 	for a in g.args: if a.begins_with("--from="): at=float(a.substr(7))
+	var near=[] # other makes close by, different ones on every circuit
+	var makes=[[1,2,3],[5,6,7],[9,10,11],[12,13,14],[15,16,17],[4,8]]
+	for k in 6: var m=makes[(k+g.selected)%6]; near.append(m[g.selected%m.size()])
+	for q in range(1,20): if not (q in near): near.append(q)
 	for q in 20:
 		var c=g.cars[q]
-		c.prog=at+(0.0 if q==0 else 16.0*q)
+		var k=near.find(q)
+		c.prog=at+(0.0 if q==0 else 4.2+6.6*k)
+		c.x=-2.6 if q==0 else ([2.3,-2.4][k%2] if k<6 else c.x)
 		c.v=50
 		c.w=INF
 	for k in 50: await g.get_tree().process_frame
 	g.set_process(false)
-	var f=g.T.frame(g.cars[0].prog-9.0)
-	var p=f.p+f.r*4.2+Vector3(0,2.3,0)
-	g.cam.fov=52
+	var f=g.T.frame(g.cars[0].prog-8.5)
+	var p=f.p+f.r*3.2+Vector3(0,1.9,0)
+	g.cam.fov=43
 	g.cam.look_at_from_position(p,g.T.frame(g.cars[0].prog+22.0).p+Vector3(0,1.6,0))
 	g.world.follow(p,f.t)
 	for k in 12: await g.get_tree().process_frame
