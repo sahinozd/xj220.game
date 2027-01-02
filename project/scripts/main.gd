@@ -11,7 +11,7 @@ var selected:=10 # circuit 0..35, three per country
 var country:int:
 	get: return selected/3
 class Car:
-	var name:String; var hex:Color; var player:=false; var node:Node3D; var body:MeshInstance3D; var wheels:=[]; var fronts:=[]; var tail:StandardMaterial3D; var paint:ShaderMaterial; var mats:=[]
+	var name:String; var hex:Color; var player:=false; var node:Node3D; var body:MeshInstance3D; var wheels:=[]; var fronts:=[]; var tail:Material; var plates:=[]; var paint:ShaderMaterial; var mats:=[]; var front:=1.343; var rear:=1.293; var radius:=.34
 	var prog:=0.0; var x:=0.0; var v:=0.0; var steer:=0.0; var lat:=0.0; var done:=false; var finish_t:=INF; var lap_idx:=-1; var lap_start:=0.0; var laps:=[]; var best:=INF; var hit_cd:=0.0; var slip:=0.0; var offroad:=false; var dive:=0.0; var spin:=0.0; var fade:=1.0
 	var skill:=0.9; var rank:=0.0; var aggr:=0.5; var cons:=0.0; var react:=0.0; var boost:=1.0; var id:=0; var tgt:=INF; var w:=INF; var n:=0; var fwd:=Vector3.FORWARD
 	var throttle:=false; var brake:=false; var turbo_on:=false; var boosting:=false; var inp_steer:=0.0; var lamps_on:=false; var fx:CarFx
@@ -73,13 +73,15 @@ func place_window():
 	if not OS.has_feature("editor"): get_window().mode=Window.MODE_FULLSCREEN
 func hexc(h)->Color: return Color(h)
 func setup_cars():
-	var ps:PackedScene=load("res://baked/car.scn"); var sh=load("res://shaders/paint.gdshader")
+	var sh=load("res://shaders/paint.gdshader")
 	for i in 20:
 		var c=Car.new(); c.id=i; c.player=i==0; c.team=Career.TEAM_OF[i]; c.name=drivers[0].name if i==0 else RIVALS[i-1][0]; c.hex=hexc(PAINTS[mini(paint_idx,PAINTS.size()-1)][1] if i==0 else RIVALS[i-1][1]); c.node=Node3D.new(); c.node.rotation_order=EULER_ORDER_YXZ; add_child(c.node)
-		var m=ps.instantiate(); c.node.add_child(m); c.paint=ShaderMaterial.new(); c.paint.shader=sh; c.paint.set_shader_parameter("col",c.hex); if i==0: coat(c)
+		var m=Garage.build(c.team); c.node.add_child(m); c.paint=ShaderMaterial.new(); c.paint.shader=sh; c.paint.set_shader_parameter("col",c.hex); if i==0: coat(c)
+		var make=m.has_meta("front") # one of the other makes: these come ready from dev/cars.gd
+		if make: c.tail=Garage.dress(m,c.paint); c.front=m.get_meta("front"); c.rear=m.get_meta("rear"); c.radius=m.get_meta("radius"); c.plates=Garage.plates(self,m,c.name.replace(".","").left(5).to_upper().strip_edges()+" %d"%(i+1))
 		for q in m.get_children():
 			if i>0: q.lod_bias=0.6
-			for s in q.mesh.get_surface_count():
+			for s in (0 if make else q.mesh.get_surface_count()):
 				var o:BaseMaterial3D=q.mesh.surface_get_material(s); var nm=o.resource_name; var use:Material
 				if nm=="Bootok0021Mtl": c.paint.set_shader_parameter("tex",o.albedo_texture); use=c.paint
 				else:
@@ -97,7 +99,8 @@ func setup_cars():
 			if q.name=="Body": c.body=q
 			else:
 				c.wheels.append(q); if String(q.name).begins_with("Wheel_F"): c.fronts.append(q)
-		contact_shadow(c.node)
+		var dark=contact_shadow(c.node)
+		if make: dark.scale=Vector3(m.get_meta("width")/2.05,1,(c.front+c.rear)/2.636); dark.position.z=(c.front-c.rear)*.5-.03*dark.scale.z
 		c.fx=CarFx.new(); c.node.add_child(c.fx); c.fx.setup(c,self); c.fx.new_circuit(world.B,world.noise_tex)
 		cars.append(c)
 func set_paint(i): paint_idx=i; coat(cars[0]); save_state()
@@ -197,7 +200,7 @@ func ai_pit(c:Car,dt:float)->bool: # true while the pit stop decides what the ca
 		if c.lap_idx==c.pit_lap-1 and s<-60.0 and s>-190.0: c.pit=1 # this time in
 		elif c.lap_idx>=0 and c.lap_idx<LAPS-1 and s<-60.0 and s>-190.0 and c.fuel<c.pit_fill+8.0 and c.pit_lap<LAPS and c.pit!=3: c.pit=1
 		return false
-	var sd=Pits.side(T); var box=Pits.box_at(c.team)+c.stand*14.0; var left=box-s; var goal=c.x; var want=INF
+	var sd=Pits.side(T); var box=Pits.box_at(c.team)+c.stand*Pits.GAP; var left=box-s; var goal=c.x; var want=INF
 	if s<-200.0 or s>Pits.TO+60.0: c.pit=0; return false
 	match c.pit:
 		1:
@@ -206,7 +209,7 @@ func ai_pit(c:Car,dt:float)->bool: # true while the pit stop decides what the ca
 			if left<.9 and absf(c.x)>8.6: want=0.0; if c.v<.4: c.pit=2; c.pit_fill=minf(97.0,(LAPS-c.lap_idx)*burn*1.12+4.0)
 			if left<.9 and absf(c.x)<=8.6: want=2.5 # not beside the box yet: keep rolling
 			if left<-1.5: # missed the box: a place a little further on
-				if s<124.0: c.stand+=(s+7.0-box)/14.0
+				if s<124.0: c.stand+=(s+7.0-box)/Pits.GAP
 				else:
 					c.pit=3
 					if c.lap_idx<LAPS-1: c.pit_lap=c.lap_idx+1
@@ -361,10 +364,10 @@ func place_cars(dt:float,ahead:=0.0): # ahead: time since the last whole step, s
 		c.node.visible=c in field and (c.fade>.02 or c.player)
 		if not (c in field): continue
 		var at=c.prog+c.v*ahead; var side=c.x+c.lat*ahead
-		var f=T.frame(at); var hf=T.frame(at+1.343).p.y-.030; var hr=T.frame(at-1.293).p.y; var sl=(hf-hr)/2.636; c.node.position=f.p+f.r*side; c.node.position.y=hr+1.293*sl+.02-.0006*side*side-.006; var yaw=-atan2(c.lat,maxf(c.v,6))*.85; c.dive=lerpf(c.dive,(0.013 if c.brake else -0.004 if c.throttle else 0.003) if c.v>4 else 0.0,.07); c.node.rotation=Vector3(-atan(sl),atan2(f.t.x,f.t.z)+yaw,0); c.body.rotation=Vector3(c.dive,0,-c.lat*.004); c.fwd=f.t
-		c.spin=fmod(c.spin+c.v*dt/.34,TAU); for w in c.wheels: w.rotation=Vector3(c.spin,0,0)
+		var f=T.frame(at); var hf=T.frame(at+c.front).p.y-(.030 if c.radius==.34 else 0.0); var hr=T.frame(at-c.rear).p.y; var sl=(hf-hr)/(c.front+c.rear); c.node.position=f.p+f.r*side; c.node.position.y=hr+c.rear*sl+.02-.0006*side*side-.006; var yaw=-atan2(c.lat,maxf(c.v,6))*.85; c.dive=lerpf(c.dive,(0.013 if c.brake else -0.004 if c.throttle else 0.003) if c.v>4 else 0.0,.07); c.node.rotation=Vector3(-atan(sl),atan2(f.t.x,f.t.z)+yaw,0); c.body.rotation=Vector3(c.dive,0,-c.lat*.004); c.fwd=f.t
+		c.spin=fmod(c.spin+c.v*dt/c.radius,TAU); for w in c.wheels: w.rotation=Vector3(c.spin,0,0)
 		for w in c.fronts: w.basis=Basis(Vector3.UP,-c.steer*.38)*Basis(Vector3.RIGHT,c.spin)
-		c.tail.emission_energy_multiplier=6.0 if c.brake else 2.2 if c.lamps_on else .7; c.fx.tick(dt,world.B,mode!="race" and mode!="finish" and mode!="count")
+		Garage.burn(c.tail,6.0 if c.brake else 2.2 if c.lamps_on else .7); c.fx.tick(dt,world.B,mode!="race" and mode!="finish" and mode!="count")
 func update_camera(dt:float):
 	if menulamp==null: menulamp=SpotLight3D.new(); menulamp.spot_range=30; menulamp.spot_angle=26; menulamp.light_color=Color(1,.96,.9); menulamp.light_specular=.6; add_child(menulamp)
 	menulamp.visible=mode in ["menu","select"]; if menulamp.visible: menulamp.look_at_from_position(cars[0].node.position+(cam_pos-cars[0].node.position).rotated(Vector3.UP,.7)*1.3+Vector3(0,3.5,0),cars[0].node.position+Vector3(0,.5,0)); menulamp.light_energy=9.0*(.35 if world.B.night else 1.0)
@@ -407,7 +410,7 @@ func aim(dt:float,p:Car):
 	for c in field:
 		if c.player: continue
 		var want=1.0; if racing: var l=iv*c.node.position; var d=-l.z; if d<dp-2.4 and d>-3 and absf(l.x)<1.25+.75*clampf(d/dp,0,1): want=0.0
-		var nf=clampf(c.fade+(1.0 if want>0 else -1.0)*dt*7,0,1); if nf!=c.fade: c.fade=nf; c.node.visible=nf>.02; for mi in c.node.get_child(0).get_children(): mi.transparency=1.0-nf
+		var nf=clampf(c.fade+(1.0 if want>0 else -1.0)*dt*7,0,1); if nf!=c.fade: c.fade=nf; c.node.visible=nf>.02; for mi in c.node.get_child(0).get_children()+c.plates: mi.transparency=1.0-nf
 var acc:=0.0; var frames:=0
 func _process(dt:float):
 	if mode=="boot" or T==null: return
@@ -637,7 +640,7 @@ func adapt(dt:float):
 var fixed_scale:=false
 # the soft dark patch under a car, darkest where the tyres touch the road (as in the existing game)
 var blob_mat:StandardMaterial3D
-func contact_shadow(n:Node3D):
+func contact_shadow(n:Node3D)->MeshInstance3D:
 	if blob_mat==null:
 		var im=Image.create(96,192,true,Image.FORMAT_RGBA8)
 		var box=func(p:Vector2,c:Vector2,h:Vector2,b:float)->float:
@@ -665,6 +668,7 @@ func contact_shadow(n:Node3D):
 	q.position.y=.03
 	q.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	n.add_child(q)
+	return q
 # closing: stop the sound and take the scene down first, then end the program
 var closing:=false
 func _notification(what):

@@ -5,7 +5,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Godot 4.8](https://img.shields.io/badge/Godot-4.8-478CBF)](https://godotengine.org/)
 
-**Twelve countries. Thirty-six circuits. One supercar.**
+**Twelve countries. Thirty-six circuits. Seven supercars.**
 
 XJ 220 Racing is a 3D arcade racer in the spirit of early-'90s Amiga supercar games, made with Godot for
 Windows. It is a modern remake of a 1992 Amiga racer: 35 of its 36 circuits use the original layouts, read
@@ -15,7 +15,7 @@ straight out of the game's data on the old disk images.
 
 - Race a **20-car grid** in quick races or drive a **season** of 36 races: it starts in England, and after every
   three races you choose the next country on the world map.
-- Score **points with the first ten** for the drivers' and the constructors' championship. Six teams take part.
+- Score **points with the first ten** for the drivers' and the constructors' championship. Seven teams take part, each with its own car: Jaguar XJ220, Corvette, Porsche 959, Bugatti EB110, Ferrari F40, Lamborghini Countach and Aston Martin Virage. You drive the XJ220.
 - **Watch your fuel.** A tank does not last a whole race: stop at your own box in the pit lane just past the line
   and drive off when you have enough.
 - **Manage your money.** Travel and spare parts cost money, the first ten places pay prize money, and an empty bank
@@ -199,6 +199,13 @@ the window.
 | `dev/run.sh --track=N --fades` | Compares the colour of near and far trees |
 | `dev/run.sh --track=N --speed` | Frames per second during a race |
 | `dev/run.sh --builds=N` | Loads circuits one after another for a minute |
+| `dev/run.sh --track=N --grid=DIR` | Pictures of the different cars on the road |
+| `dev/run.sh --track=N --thumb=DIR` | The loading picture of a circuit, for `assets/cards` |
+| `dev/run.sh --views=DIR` | Pictures from fixed places, to compare before and after a change |
+| `dev/run.sh --used=0,35` | Which files the game really uses |
+
+The rivals' cars are made from downloaded models with `dev/cars.gd` (turned, scaled, wheels separated, lights and number
+plates added); `dev/carpics.gd` takes a picture of each one.
 
 `N` is the circuit number, from 0 to 35.
 

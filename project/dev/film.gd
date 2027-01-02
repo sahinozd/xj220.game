@@ -1,6 +1,6 @@
 extends Node
 # Records film shots from the real game, together with Godot's --write-movie (see dev/film.sh).
-# --film=NAME:KIND:PLACE:SECONDS[:SIDE];...   KIND: side front low crane road chase paint podium pit twin intro
+# --film=NAME:KIND:PLACE:SECONDS[:SIDE[:CAR]];...   KIND: side front low crane road chase paint podium pit twin intro
 # Prints at which frame every shot starts, so it can be cut out of the recording.
 var g
 var kind:=""
@@ -10,6 +10,8 @@ var side:=1.0
 var spot:=Vector3.ZERO
 var tint:=-1
 var show=null
+var star:=0 # number of the car in the picture
+const PACK=[0,7,1,15,9,12,8,5,2,10,16,6,13,3,11,17,4,14,18,19] # place in the field -> car: the makes mixed
 const SHOW=[1,3,18,20,16,21,23,2,12,6,19,22]
 func _ready(): process_priority=1000
 func begin(game,list:String):
@@ -18,6 +20,7 @@ func begin(game,list:String):
 	for k in 20: await get_tree().process_frame
 	for q in list.split(";"):
 		var s=q.split(":")
+		star=int(s[5]) if s.size()>5 else 0
 		await prepare(s[1],float(s[2]),float(s[4]) if s.size()>4 else 1.0)
 		t=0.0; long=float(s[3]); tint=-1
 		print("FILM ",s[0]," ",Engine.get_process_frames()," ",int(long*60))
@@ -58,8 +61,10 @@ func prepare(k:String,place:float,sd:float):
 	var gaps=[0,-9,-15,-23,-30,-38,-46,-55,-64,-73,26,35,44,53,-82,-92,64,75,-102,88]
 	if k in ["chase","twin"]: gaps=[0,11,19,28,37,-9,-18,46,55,64,74,84,95,-27,-36,106,118,-45,60 if k=="chase" else 16,130]
 	var v=0.0 if k=="pit" else 58.0
-	for c in g.cars:
-		c.prog=place-v+gaps[c.id]; c.x=[0.0,2.9,-2.9][c.id%3]; c.v=v; c.w=INF; c.lap_idx=0 if k!="pit" else 1; c.fuel=80.0; c.pit_lap=99
+	for i in 20:
+		var c=g.cars[PACK[i]]
+		if star>0 and (c.id==star or i==0): c=g.cars[0 if c.id==star else star] # change places
+		c.prog=place-v+gaps[i]; c.x=[0.0,2.9,-2.9][i%3]; c.v=v; c.w=INF; c.lap_idx=0 if k!="pit" else 1; c.fuel=80.0; c.pit_lap=99
 	if k=="pit":
 		var c=g.cars[0]; c.prog=60.0; c.x=Pits.side(g.T)*Pits.BOX; c.v=0.0; c.fuel=24.0; c.pit_lap=0
 		for q in range(1,20): g.cars[q].prog=-60.0-q*17; g.cars[q].v=60.0
@@ -75,7 +80,7 @@ func _process(dt):
 	t+=dt
 	if kind=="" or kind in ["chase","pit","twin","paint0"]: return
 	var tall=get_window().size.y>get_window().size.x
-	var c=g.cars[0]; var m:Vector3=c.node.position; var f:Vector3=c.fwd.normalized() if c.fwd.length()>.1 else -c.node.basis.z
+	var c=g.cars[star]; var m:Vector3=c.node.position; var f:Vector3=c.fwd.normalized() if c.fwd.length()>.1 else -c.node.basis.z
 	var r=f.cross(Vector3.UP).normalized()*side; var p=clampf(t/maxf(long,.01),0,1); var far=1.0
 	var eye:Vector3; var look:Vector3; var wide=46.0 # degrees from top to bottom in a wide picture
 	match kind:

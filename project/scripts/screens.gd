@@ -524,10 +524,10 @@ static func tables(U,y:float): # the ten best drivers and the makes
 	U.spaced(U.f7,Vector2(x+20,y+26),"CONSTRUCTORS",16,2,U.GOLD)
 	var K=C.constructors()
 	var top=maxf(1.0,C.team_points(K[0]))
-	for i in 6:
+	for i in K.size():
 		var t=K[i]
-		var my=y+50+66*i+30
-		if t==0: U.draw_rect(Rect2(x+1,my-30,cw-2,66),Color(U.GOLD,.16))
+		var my=y+48+57*i+28
+		if t==0: U.draw_rect(Rect2(x+1,my-28,cw-2,57),Color(U.GOLD,.16))
 		U.txt(U.f7,Vector2(x+20,my-6),str(i+1),18,medal(i,U))
 		U.txt(U.f7,Vector2(x+62,my-6),Career.TEAMS[t][1],17,U.TEXT)
 		U.txt(U.b4,Vector2(x+300,my-6),"Team "+Career.TEAMS[t][0],14,U.MUTED)

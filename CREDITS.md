@@ -5,6 +5,14 @@ XJ 220 Racing is made with Godot 4.8 (MIT licence, https://godotengine.org/licen
 ## Car
 "Jaguar XJ220" by Mona x Supercars, https://sketchfab.com/3d-models/jaguar-xj220-b9266126580a4788acdc96e9c2f486f0, CC BY 4.0. Wheels separated and body repainted per driver.
 
+The rivals' cars, all CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changed for this game: real size, wheels separated, fewer triangles, smaller textures, hidden parts left out, repainted per driver.
+- "1990 Corvette C4" by Ricy, https://sketchfab.com/3d-models/1990-corvette-c4-2d005bd8f19b4959b5196e69defebae7
+- "1987 Porsche 959" by valvetin, https://sketchfab.com/3d-models/1987-porsche-959-678ed0b096bd4b99839888eef6075666
+- "Bugatti EB110 1992 | www.vecarz.com" by vecarz, https://sketchfab.com/3d-models/bugatti-eb110-1992-wwwvecarzcom-692dbb94b00345518139d0d7b6c5e538
+- "1987 Ferrari F40" by Ddiaz Design, https://sketchfab.com/3d-models/1987-ferrari-f40-80b0cdeb364b4223a006f3be12f16dc4
+- "Lamborghini Countach lp500s - Special 500k views" by SDC PERFORMANCE, https://sketchfab.com/3d-models/lamborghini-countach-lp500s-special-500k-views-32e9ee8d129e4c2992e1753b4fc3094c
+- "Aston Martin Virage 1989" by Fastomas, https://sketchfab.com/3d-models/aston-martin-virage-1989-c22d3a45eac94617ab4f6d7b2016781d
+
 ## Buildings and palms (Sketchfab, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/)
 All rescaled, relit and, where needed, reduced in detail or freed from their ground plate.
 - "Laval House 1 [France]" by Lost Gecko, https://sketchfab.com/3d-models/laval-house-1-france-7cc11da859b94699b2151d68b7700e09

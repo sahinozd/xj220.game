@@ -11,9 +11,9 @@ source; it must travel with the game.
 XJ 220 Racing is an unofficial fan remake of a 1992 Amiga racing game. It is not
 affiliated with or endorsed by that game's developer or publisher, or by Jaguar
 Land Rover. "Jaguar" and "XJ220" are trademarks of their respective owners and are
-used here only to describe the car. The six teams carry the makes and models from the
-original game's manual (Jaguar, Chevrolet Corvette, Porsche, Bugatti, Ferrari and
-Lamborghini). Those names are trademarks of their owners too; check whether you may
+used here only to describe the car. The teams carry makes and models from the
+original game (Jaguar, Chevrolet Corvette, Porsche, Bugatti, Ferrari, Lamborghini and
+Aston Martin). Those names and car shapes belong to their owners too; check whether you may
 use them before a public release.
 
 - **Soundtrack.** The mp3 files in `project/assets/audio` are recordings of the
@@ -37,7 +37,7 @@ components; their notices are listed in
 
 | Material | License | What to do |
 | --- | --- | --- |
-| Car, buildings and palms from Sketchfab | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Keep the credits, links and the note that they were changed |
+| Cars, buildings and palms from Sketchfab | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Keep the credits, links and the note that they were changed |
 | "Traditional Irish Cottage" from Sketchfab | CC0 1.0 | Nothing; credit is given anyway |
 | Land outlines of the world map from [Natural Earth](https://www.naturalearthdata.com) | Public domain | Nothing; credit is given anyway |
 | Trees, plants, rocks, textures and skies from [Poly Haven](https://polyhaven.com) | CC0 1.0 | Nothing; credit is given anyway |
@@ -47,6 +47,8 @@ components; their notices are listed in
 
 The licenses of the car and building models cover the modellers' work only, not a
 carmaker's trademarks or design rights.
+The origin of some of the rivals' cars (Ferrari, Bugatti and Porsche in particular) could
+not be confirmed beyond the license stated on their Sketchfab page.
 
 ## Updating These Notices
 

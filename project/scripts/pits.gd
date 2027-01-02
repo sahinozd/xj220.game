@@ -4,6 +4,7 @@ const FROM=14.0 # metres past the line
 const TO=138.0
 const LANE=9.9 # metres from the middle of the road: driving through
 const BOX=12.3 # stopping
+const GAP=12.5 # from one box to the next
 const LIMIT=24.0 # nobody goes faster than this in the lane
 const FLOW=15.0 # share of a full tank per second
 static func side(T)->float: return -float(T.d.standSide)
@@ -11,7 +12,7 @@ static func along(T,prog:float)->float: return fposmod(prog+200.0,T.L)-200.0 # m
 static func inside(T,c)->bool:
 	var s=along(T,c.prog)
 	return s>FROM-4.0 and s<TO+4.0 and c.x*side(T)>8.0
-static func box_at(team:int)->float: return 48.0+team*14.0
+static func box_at(team:int)->float: return 48.0+team*GAP
 # ---------- what it looks like ----------
 static func build(W):
 	var T=W.T

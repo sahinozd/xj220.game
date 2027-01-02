@@ -14,8 +14,9 @@ const TEAMS=[
 	["Stuck","Porsche 959","#b3121f",.992,1.008,1.012,1.05,1.0],
 	["Lorenzo","Bugatti EB110","#2e86c9",1.006,1.0,1.006,1.02,1.06],
 	["Morello","Ferrari F40","#d01c1f",1.002,1.016,1.004,.93,1.0],
-	["Kyle","Lamborghini Countach","#f2c12e",1.0,.996,.996,.99,1.12]]
-const TEAM_OF=[0, 2,2,2,2, 4,4,4,4, 3,3,3, 1,1,1, 5,5,5, 0,0] # by number on the car; 0 is the player
+	["Kyle","Lamborghini Countach","#f2c12e",1.0,.996,.996,.99,1.12],
+	["Regal","Aston Martin Virage","#1d4a32",.996,1.006,.994,1.01,1.08]] # not in the manual, but among the cars of the original
+const TEAM_OF=[0, 2,2,2,6, 4,4,4,6, 3,3,3, 1,1,1, 5,5,5, 0,0] # by number on the car; 0 is the player
 const SLOTS=8
 const FILE="user://games.cfg"
 var name:="Player"

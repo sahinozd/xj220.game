@@ -1,6 +1,6 @@
 class_name CarFx extends Node3D
 # what a car gives off: turbo flames, headlights at night, glowing lamps in bad weather, spray, dust and tyre smoke
-var car; var game; var flames:=[]; var power:=0.0; var spray:GPUParticles3D; var pm:ParticleProcessMaterial; var glow:=[]; var beam:SpotLight3D; var flash:OmniLight3D; var kind:=""; var gm:StandardMaterial3D
+var car; var game; var flames:=[]; var power:=0.0; var spray:GPUParticles3D; var pm:ParticleProcessMaterial; var glow:=[]; var beam:SpotLight3D; var flash:OmniLight3D; var kind:=""; var nose:=2.3; var gm:StandardMaterial3D
 static var puff:Texture2D; static var flare:Texture2D; static var cone:ArrayMesh
 static func soft(n:int,pw:float,cloudy:bool)->ImageTexture:
 	var im=Image.create(n,n,false,Image.FORMAT_RGBA8)
@@ -41,6 +41,10 @@ static func jet()->ArrayMesh: # an open cone pointing backwards, v runs along it
 func setup(c,g):
 	car=c
 	game=g
+	var m0=c.node.get_child(0)
+	var pipe:Vector3=m0.get_meta("exhaust",Vector3(.72,.315,-2.38))
+	var lamp:Vector3=m0.get_meta("lamp",Vector3(.66,.60,2.42))
+	nose=lamp.z-.12
 	if puff==null:
 		puff=soft(96,1.2,true)
 		flare=soft(96,2.6,false)
@@ -51,7 +55,7 @@ func setup(c,g):
 		var sm=ShaderMaterial.new()
 		sm.shader=load("res://shaders/flame.gdshader")
 		m.material_override=sm
-		m.position=Vector3(s*.72,.315,-2.38)
+		m.position=Vector3(s*pipe.x,pipe.y,pipe.z)
 		m.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		m.custom_aabb=AABB(Vector3(-.3,-.3,-2.2),Vector3(.6,.6,2.4))
 		m.visible=false
@@ -75,10 +79,10 @@ func setup(c,g):
 	for s in [-1.0,1.0]:
 		var q=MeshInstance3D.new()
 		var qm=QuadMesh.new()
-		qm.size=Vector2(1.5,1.5)
+		qm.size=Vector2(.95,.95) if m0.has_meta("front") else Vector2(1.5,1.5)
 		q.mesh=qm
 		q.material_override=gm
-		q.position=Vector3(s*.66,.60,2.42)
+		q.position=Vector3(s*lamp.x,lamp.y,lamp.z)
 		q.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		q.visible=false
 		add_child(q)
@@ -143,10 +147,11 @@ func new_circuit(B:Dictionary,noise:Texture2D): # lamps on at night and in bad w
 	for q in glow: q.visible=on
 	gm.albedo_color=Color(1.0,.95,.85)*(0.9 if B.night else 0.45)
 	car.lamps_on=on
+	Garage.headlamps(car.node.get_child(0),on)
 	if beam: beam.queue_free(); beam=null
 	if B.night:
 		beam=SpotLight3D.new()
-		beam.position=Vector3(0,.72,2.3)
+		beam.position=Vector3(0,.72,nose)
 		beam.rotation=Vector3(-.05,PI,0)
 		beam.spot_range=78.0 if car.player else 34.0
 		beam.spot_angle=31.0
